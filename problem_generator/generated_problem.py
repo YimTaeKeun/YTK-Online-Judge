@@ -1,0 +1,41 @@
+
+
+class Limits:
+    memory: str
+    time: str
+    input_limit: str
+    etc_limit: str
+
+    def __init__(self, memory, time, input_limit, etc_limit):
+        self.memory = memory
+        self.time = time
+        self.input_limit = input_limit
+        self.etc_limit = etc_limit
+
+class GeneratedProblem:
+    title: str
+    content: str
+    input_description: str
+    output_description: str
+    limits: Limits
+    input_ex: str
+    output_ex: str
+    code: str
+    generator: str
+
+    def __init__(self, json_data: dict):
+        self.title = json_data['title']
+        self.content = json_data['content']
+        self.input_description = json_data['input_description']
+        self.output_description = json_data['output_description']
+        self.limits = Limits(
+            json_data['limits']['memory'],
+            json_data['limits']['time'],
+            json_data['limits']['input_limit'],
+            json_data['limits']['etc_limit']
+        )
+        self.input_ex = json_data['input_ex']
+        self.output_ex = json_data['output_ex']
+        self.code = json_data['code']
+        self.generator = json_data['generator']
+
