@@ -248,3 +248,8 @@ $RECYCLE.BIN/
 
 # 문제 생성 아카이브
 problem_archive/
+
+# 셀러리 비트 파일 제외
+celerybeat-schedule.bak
+celerybeat-schedule.dat
+celerybeat-schedule.dir

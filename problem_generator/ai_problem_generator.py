@@ -14,6 +14,7 @@ import zipfile
 import logging
 from . import problem_save_manager
 from config.env_config import GOOGLE_AI_API_KEY, GEMINI_MODEL_NAME
+from util.result_sender import send_problem
 
 logger = logging.getLogger(__name__)
 
@@ -25,13 +26,14 @@ class AIProblemGenerator:
     __ai_result = None
 
 
-    def __init__(self, test_case_dir_path: str = 'problem_archive', problem_number: int = random.randint(1, 10000)):
+    def __init__(self, task_id: str, test_case_dir_path: str = 'problem_archive', problem_number: int = random.randint(1, 10000)):
         # if test_case_dir_path is None:
         #     test_case_dir_path = str(problem_number)
-        test_case_dir_path = f'{test_case_dir_path}/{str(problem_number)}'
+        test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
         self.test_case_dir_path = test_case_dir_path
         os.makedirs(self.test_case_dir_path, exist_ok=True)
         self.problem_number = problem_number
+        self.task_id = task_id
 
     def generate(self):
 
@@ -48,7 +50,8 @@ class AIProblemGenerator:
             self.__now_retry += 1
             return self.generate()
 
-        self.__save_problem_in_db() # 문제 정보 저장
+        # self.__save_problem_in_db() # 문제 정보 저장
+        self.__send_to_main_server()
 
         try:
             self.__generate_input_data(self.__ai_result.generator)
@@ -102,8 +105,13 @@ class AIProblemGenerator:
         zip_file = zipfile.ZipFile(self.test_case_dir_path + f"/{self.problem_number}.zip", "w")  # "w": write 모드
         for file in os.listdir(self.test_case_dir_path):
             if file.endswith('.txt'):
-                zip_file.write(os.path.join(self.test_case_dir_path, file), compress_type=zipfile.ZIP_DEFLATED)
-                os.remove(os.path.join(self.test_case_dir_path, file)) # 압축에 넣었으면 삭제
+                file_path = os.path.join(self.test_case_dir_path, file)
+                zip_file.write(
+                file_path,
+                arcname=file,
+                compress_type=zipfile.ZIP_DEFLATED
+                )
+                os.remove(file_path) # 압축에 넣었으면 삭제
         zip_file.close()
 
         logger.info(f'{self.test_case_dir_path}에 압축 완료')
@@ -120,6 +128,10 @@ class AIProblemGenerator:
         logger.info('문제 저장 완료')
         print('완료')
 
+    def __send_to_main_server(self):
+        logger.info("메인 서버로 문제 정보 전송 중...")
+        send_problem(self.task_id, self.__ai_result, f"{self.test_case_dir_path}/{str(self.problem_number)}.zip")
+
 if __name__ == '__main__':
-    test = AIProblemGenerator()
+    test = AIProblemGenerator("q233q")
     test.generate()
