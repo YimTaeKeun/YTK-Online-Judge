@@ -12,7 +12,6 @@ import os
 import random
 import zipfile
 import logging
-from . import problem_save_manager
 from config.env_config import GOOGLE_AI_API_KEY, GEMINI_MODEL_NAME
 from util.result_sender import send_problem
 
@@ -116,17 +115,6 @@ class AIProblemGenerator:
 
         logger.info(f'{self.test_case_dir_path}에 압축 완료')
 
-    def __save_problem_in_db(self):
-        logger.info('문제 정보 저장')
-        print('문제 정보 저장')
-        # 문제 정보를 DB에 저장합니다.
-        problem_save_manager.save(
-            generated_problem=self.__ai_result,
-            grading_data_path=self.test_case_dir_path,
-            auto_create_table=True
-        )
-        logger.info('문제 저장 완료')
-        print('완료')
 
     def __send_to_main_server(self):
         logger.info("메인 서버로 문제 정보 전송 중...")
