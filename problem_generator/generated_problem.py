@@ -1,4 +1,6 @@
-
+"""
+ ai로 생성된 문제를 가독성 좋게 코드 짜기 위한 DTO 클래스
+"""
 
 class Limits:
     memory: str

@@ -2,12 +2,18 @@ from problem_generator.generated_problem import GeneratedProblem
 import json
 from config.env_config import API_HOST
 import requests
+import logging
 
+logger = logging.getLogger(__name__)
 
 def send_problem(task_id: str, problem_data: GeneratedProblem, grading_data_path: str):
     # dump된 json 형태로 가공한다.
     processed_data = __process_data(task_id, problem_data, grading_data_path)
-    __send_to_server(processed_data)
+    try:
+        __send_to_server(processed_data)
+    except requests.exceptions.ConnectionError as e:
+        # 서버 통신 오류 대비
+        logger.warning(f"API 서버와 연결에 실패했습니다. {e.__str__()}")
 
 
 def __send_to_server(processed_data: str):

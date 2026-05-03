@@ -27,5 +27,5 @@ def run_python_code_by_string(code: str, input_path: str = None, output_path: st
         return result.stdout
 
     finally:
-        # 4) 임시 파일 정리
+        # 임시 파일 정리
         Path(tmp_path).unlink(missing_ok=True)
