@@ -22,6 +22,7 @@ def __send_to_server(processed_data: str):
     headers = {
         "Content-Type": "application/json"
     }
+    logger.info(processed_data)
     requests.post(url, headers=headers, data=processed_data)
 
 
@@ -32,8 +33,8 @@ def __process_data(task_id: str, problem_data: GeneratedProblem, grading_data_pa
         "content": problem_data.content,
         "inputDescription": problem_data.input_description,
         "outputDescription": problem_data.output_description,
-        "inputEx": problem_data.input_ex,
-        "outputEx": problem_data.output_ex,
+        "inputEx": problem_data.input_ex[0],
+        "outputEx": problem_data.output_ex[0],
         "limits": {
             "memory": problem_data.limits.memory,
             "time": problem_data.limits.time,

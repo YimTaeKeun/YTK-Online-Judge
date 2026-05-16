@@ -39,5 +39,7 @@ class GeneratedProblem:
         self.input_ex = json_data['input_ex']
         self.output_ex = json_data['output_ex']
         self.code = json_data['code']
-        self.generator = json_data['generator']
+        # self.generator = json_data['generator']
+
+        self.generation_plan = json_data['generation_plan']
 

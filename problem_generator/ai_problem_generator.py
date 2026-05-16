@@ -2,10 +2,12 @@
 해당 모듈은 ai를 이용해 문제를 생성하고, 생성된 문제 데이터를 파이썬 dictionary 형태로 반환합니다.
 """
 from pathlib import Path
+from ai import request_to_ai
+from problem_inspector.ai_input_code_generator import get_generator_ai_response, generate_output_data
 
 from google import genai
 from google.genai import types
-from .system_instruction import system_instruction
+from .system_instruction import system_instruction, system_instruction2
 from .generated_problem import GeneratedProblem
 import re
 import json
@@ -17,6 +19,7 @@ import logging
 from config.env_config import GOOGLE_AI_API_KEY, GEMINI_MODEL_NAME
 from util.result_sender import send_problem
 import pathlib
+from util.decorator import trace
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +34,8 @@ class AIProblemGenerator:
     def __init__(self, task_id: str, test_case_dir_path: str = 'problem_archive', problem_number: int = random.randint(1, 1000000000)):
         # 채점용 테스트 케이스가 들어갈 경로를 의미합니다.
         while True:
-            test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
+            # test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
+            test_case_dir_path = f'{test_case_dir_path}/{str(problem_number)}'
             self.test_case_dir_path = test_case_dir_path
             path = Path(self.test_case_dir_path)
             if pathlib.Path.exists(path):
@@ -43,6 +47,7 @@ class AIProblemGenerator:
         self.problem_number = problem_number
         self.task_id = task_id
 
+    @trace
     def generate(self):
         # 재시도 횟수를 체크합니다.
         if not self.__check_retry(): return None
@@ -57,9 +62,28 @@ class AIProblemGenerator:
             self.__now_retry += 1
             return self.generate()
 
+        logger.info("문제 생성 완료")
+        response = get_generator_ai_response(
+            self.__ai_result.content,
+            self.__ai_result.limits.input_limit,
+            self.__ai_result.input_ex,
+            self.__ai_result.output_ex,
+            self.__ai_result.code,
+            self.__ai_result.generation_plan
+        )
+        logger.info("실행 완료")
+        # logger.info(response)
+        i = 1
+        for each in response:
+            logger.info(each)
+            generate_output_data(each, self.test_case_dir_path, i)
+            i += each.case_count
+
+        logger.info("채점용 입력 데이터 생성 완료")
+
         # 서버로 데이터를 전송합니다.
         self.__send_to_main_server()
-
+        #
         try:
             # 채점용 데이터를 생성
             self.__generate_grading_data()
@@ -72,8 +96,9 @@ class AIProblemGenerator:
         logger.info('채점용 입력 데이터 생성중...')
         code_runner.run_python_code_by_string(generator_code)
 
+    @trace
     def __generate_grading_data(self):
-        self.__generate_input_data(self.__ai_result.generator)
+        # self.__generate_input_data(self.__ai_result.generator)
         self.__generate_output_data(self.__ai_result.code)
         self.__zip_files()
 
@@ -86,17 +111,13 @@ class AIProblemGenerator:
             code_runner.run_python_code_by_string(code, f'{self.test_case_dir_path}/input{cnt}.txt', f'{self.test_case_dir_path}/output{cnt}.txt')
             cnt += 1
 
+    @trace
     def __get_ai_response(self):
-        logger.info('ai 문제 생성 시작')
-        client = genai.Client(api_key=GOOGLE_AI_API_KEY)
-        response = client.models.generate_content(
-            model=GEMINI_MODEL_NAME,
-            contents='알고리즘 문제를 생성하시오.',
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction.replace('{directory_path}', self.test_case_dir_path + '/')
-            )
+        response = request_to_ai.send(
+            # system_instruction=system_instruction.replace('{directory_path}', self.test_case_dir_path + '/'),
+            system_instruction=system_instruction2,
+            contents="알고리즘 문제를 생성하시오."
         )
-        logger.info('ai 문제 생성 완료')
         data = self.__trim_data(response.text)
         logger.info(data)
         return GeneratedProblem(data)

@@ -4,7 +4,10 @@ import subprocess
 import sys
 
 
-def run_python_code_by_string(code: str, input_path: str = None, output_path: str = None):
+def run_python_code_by_string(code: str, input_path: str = None, output_path: str = None, argv: list = None):
+    if input_path and argv:
+        print("입력 값 오류")
+        return None
     # 코드를 임시 파이썬 파일로 저장
     with NamedTemporaryFile(mode="w", suffix=".py", delete=False, encoding="utf-8") as tmp:
         tmp.write(code)
@@ -15,8 +18,11 @@ def run_python_code_by_string(code: str, input_path: str = None, output_path: st
         if input_path is not None:
             stdin_data = Path(input_path).read_text(encoding="utf-8")
         # 생성기 실행
+        args = [sys.executable, tmp_path]
+        if argv: args.extend(argv)
+
         result = subprocess.run(
-            [sys.executable, tmp_path],
+            args,
             capture_output=True,
             text=True,
             check=True,
