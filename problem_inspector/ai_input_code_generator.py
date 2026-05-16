@@ -29,7 +29,6 @@ def get_generator_ai_response(
         system_instruction=system_instruction,
         contents=json.dumps(dic)
     )
-    print(response.text)
 
     response = re.sub(r"^```json\s*|\s*```$", "", response.text.strip())
 

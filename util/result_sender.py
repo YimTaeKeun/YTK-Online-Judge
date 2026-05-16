@@ -22,7 +22,6 @@ def __send_to_server(processed_data: str):
     headers = {
         "Content-Type": "application/json"
     }
-    logger.info(processed_data)
     requests.post(url, headers=headers, data=processed_data)
 
 
