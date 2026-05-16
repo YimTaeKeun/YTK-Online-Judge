@@ -17,7 +17,7 @@ def send_problem(task_id: str, problem_data: GeneratedProblem, grading_data_path
 
 
 def __send_to_server(processed_data: str):
-    end_point = "/celery/problem/result"
+    end_point = "/problems/save-gen"
     url = f"http://{API_HOST}{end_point}"
     headers = {
         "Content-Type": "application/json"
@@ -39,7 +39,6 @@ def __process_data(task_id: str, problem_data: GeneratedProblem, grading_data_pa
             "time": problem_data.limits.time,
             "etcLimit": problem_data.limits.etc_limit
         },
-        "status": "pending", # 검수 중 표기...
         "gradingDataPath": grading_data_path
     }
     return json.dumps(dic)

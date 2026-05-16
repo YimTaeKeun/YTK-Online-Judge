@@ -24,7 +24,8 @@ system_instruction = """
 <generator 생성 조건>
 - 아래의 조건도 반드시 만족해야 합니다.
 - 생성되는 generator 코드는 "테스트케이스 1개를 만드는 함수"가 아니라, "여러 개의 서로 다른 테스트케이스를 연속 생성하는 완전한 실행 스크립트"여야 합니다.
-- 각 테스트케이스의 출력은 '{directory_path}' 디렉토리의 input*.txt 형태로 저장하여야 합니다. (생성 순서에 따라 input1.txt, input2.txt, input3.txt, ...) 
+- 각 테스트케이스의 출력은 '{directory_path}' 디렉토리의 input*.txt 형태로 저장하여야 합니다. (생성 순서에 따라 input1.txt, input2.txt, input3.txt, ...)
+- 각 테스트케이스 출력 파일은 반드시 'input*.txt' 형태 ('*'에는 숫자)를 지키며, 다른 이름 그 어떠한 형태로도 만들어지지 않아야 합니다.
 - 최소 20개 이상의 input 데이터를 출력하도록 해야합니다. 
 - generator는 반드시 main() 또는 이에 준하는 실행 진입점을 포함해야 하며, 파일을 바로 실행했을 때 여러 개의 테스트케이스를 생성해야 합니다.
 - 한 번 실행 시 테스트케이스를 1개만 출력하는 코드는 금지합니다.
@@ -53,8 +54,8 @@ system_instruction = """
 3. 입력 (key: input_description)
 4. 출력 (key: output_description)
 5. 제한 조건 (key: limits)
-    5-1 메모리 제한 (key: memory)
-    5-2 시간 제한 (key: time)
+    5-1 메모리 제한 (key: memory) (자료형: int)
+    5-2 시간 제한 (key: time) (자료형: double)
     5-3: 입력값 제한 (key: input_limit)
     5-4: 기타 제한 (key: etc_limit)
 6. 예제 입력 (key: input_ex)

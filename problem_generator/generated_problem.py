@@ -3,8 +3,8 @@
 """
 
 class Limits:
-    memory: str
-    time: str
+    memory: int
+    time: float
     input_limit: str
     etc_limit: str
 
@@ -31,8 +31,8 @@ class GeneratedProblem:
         self.input_description = json_data['input_description']
         self.output_description = json_data['output_description']
         self.limits = Limits(
-            json_data['limits']['memory'],
-            json_data['limits']['time'],
+            int(json_data['limits']['memory']),
+            float(json_data['limits']['time']),
             json_data['limits']['input_limit'],
             json_data['limits']['etc_limit']
         )
