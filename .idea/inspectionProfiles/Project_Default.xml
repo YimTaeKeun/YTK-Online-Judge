@@ -1,0 +1,18 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="false" level="WARNING" enabled_by_default="false">
+      <option name="ignoredPackages">
+        <list>
+          <option value="python-dotenv" />
+          <option value="protobuf" />
+          <option value="alembic" />
+          <option value="Mako" />
+          <option value="MarkupSafe" />
+          <option value="PyMySQL" />
+          <option value="SQLAlchemy-Utils" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
