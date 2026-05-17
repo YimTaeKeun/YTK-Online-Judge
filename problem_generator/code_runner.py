@@ -26,7 +26,8 @@ def run_python_code_by_string(code: str, input_path: str = None, output_path: st
             capture_output=True,
             text=True,
             check=True,
-            input=stdin_data
+            input=stdin_data,
+            timeout=30 # 타임 아웃을 걸어 무한루프 방지
         )
         if output_path is not None:
             Path(output_path).write_text(result.stdout, encoding="utf-8")
