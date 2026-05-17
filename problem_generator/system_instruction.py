@@ -30,6 +30,7 @@ separate generator AI (Stage 2) that will produce the actual test case scripts.
   - 21~25: upper-intermediate to hard problems requiring multiple observations or careful optimization
   - 26~30: hard problems requiring advanced algorithms, non-trivial proof, or complex edge-case handling
 - Include the selected or user-specified difficulty in the JSON output as "difficulty".
+- Identify the main algorithmic techniques required to solve the problem, and include them in the JSON output as "algorithm_tags".
 
 ---
 
@@ -79,6 +80,7 @@ Output ONLY a valid JSON object. No explanation, no markdown fences, no preamble
 {
   "title": "Problem title",
   "difficulty": 5,
+  "algorithm_tags": ["greedy", "sorting"],
   "content": "Full problem statement (background, task description)",
   "input_description": "Input format description",
   "output_description": "Output format description",

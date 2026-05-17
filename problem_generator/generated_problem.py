@@ -43,4 +43,5 @@ class GeneratedProblem:
 
         self.generation_plan = json_data['generation_plan']
         self.difficulty = json_data['difficulty']
+        self.algorithm_tags = json_data['algorithm_tags']
 
