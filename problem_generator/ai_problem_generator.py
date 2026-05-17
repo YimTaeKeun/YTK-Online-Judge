@@ -17,6 +17,7 @@ import logging
 from util.result_sender import send_problem
 import pathlib
 from util.decorator import trace, retry
+from config.env_config import is_dev
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +30,14 @@ class AIProblemGenerator:
     def __init__(self, task_id: str, test_case_dir_path: str = 'problem_archive', problem_number: int = random.randint(1, 1000000000)):
         # 채점용 테스트 케이스가 들어갈 경로를 의미합니다.
         while True:
-            # 아래는 배포용
-            test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
+
             # 아래는 로컬 테스트 용
-            # test_case_dir_path = f'{test_case_dir_path}/{str(problem_number)}'
+            if is_dev():
+                test_case_dir_path = f'{test_case_dir_path}/{str(problem_number)}'
+            else:
+                # 아래는 배포용
+                test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
+
             self.test_case_dir_path = test_case_dir_path
             path = Path(self.test_case_dir_path)
             if pathlib.Path.exists(path):

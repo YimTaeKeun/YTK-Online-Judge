@@ -7,7 +7,7 @@ from datetime import timedelta
 load_dotenv()
 
 
-app = Celery('tasks', broker=os.getenv("CELERY_BROKER_HOST_DEV"), backend=os.getenv("CELERY_RESULT_BACKEND_HOST_DEV"))
+app = Celery('tasks', broker=os.getenv("CELERY_BROKER_HOST"), backend=os.getenv("CELERY_RESULT_BACKEND_HOST_DEV"))
 
 app.conf.beat_schedule = {
     'problem_generate':{
