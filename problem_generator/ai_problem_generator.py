@@ -106,9 +106,11 @@ class AIProblemGenerator:
     @retry(max_retry_count=3)
     @trace
     def __get_ai_response(self):
+        difficulty = random.randint(1, 30)
+        content_string = "알고리즘 문제를 생성하시오. {\"difficulty\": " + str(difficulty) + "}"
         response = request_to_ai.send(
             system_instruction=system_instruction,
-            contents="알고리즘 문제를 생성하시오."
+            contents=content_string
         )
         data = self.__trim_data(response.text)
         logger.info(data)

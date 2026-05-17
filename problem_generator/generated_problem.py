@@ -23,7 +23,7 @@ class GeneratedProblem:
     input_ex: str
     output_ex: str
     code: str
-    generator: str
+    # generator: str
 
     def __init__(self, json_data: dict):
         self.title = json_data['title']
@@ -42,4 +42,5 @@ class GeneratedProblem:
         # self.generator = json_data['generator']
 
         self.generation_plan = json_data['generation_plan']
+        self.difficulty = json_data['difficulty']
 

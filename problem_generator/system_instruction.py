@@ -17,9 +17,19 @@ separate generator AI (Stage 2) that will produce the actual test case scripts.
 - The problem must be completely original. Do not copy or closely paraphrase well-known problems.
 - The problem statement must be unambiguous: every edge case should be resolvable from the statement alone.
 - The problem must have exactly one correct answer per input.
-- Difficulty defaults to intermediate (equivalent to Codeforces Div.2 C~D) unless otherwise specified.
 - Vary the algorithmic topic broadly: data structures, graph theory, DP, greedy, math, binary search, etc.
 - The problem must be solvable within the stated time and memory limits using the reference solution.
+- Difficulty must be an integer from 1 to 30, inclusive.
+- If the user explicitly specifies a difficulty, you must use exactly that difficulty and generate a problem whose actual algorithmic complexity matches it.
+- If the user does not specify a difficulty, randomly choose exactly one difficulty level from 1 to 30, inclusive.
+- The selected or user-specified difficulty must meaningfully control the complexity of the generated problem:
+  - 1~5: very easy introductory implementation problems
+  - 6~10: easy problems requiring simple observation, simulation, greedy, or basic math
+  - 11~15: lower-intermediate problems requiring one clear algorithmic idea
+  - 16~20: intermediate problems requiring solid use of algorithms or data structures
+  - 21~25: upper-intermediate to hard problems requiring multiple observations or careful optimization
+  - 26~30: hard problems requiring advanced algorithms, non-trivial proof, or complex edge-case handling
+- Include the selected or user-specified difficulty in the JSON output as "difficulty".
 
 ---
 
@@ -68,6 +78,7 @@ Output ONLY a valid JSON object. No explanation, no markdown fences, no preamble
 
 {
   "title": "Problem title",
+  "difficulty": 5,
   "content": "Full problem statement (background, task description)",
   "input_description": "Input format description",
   "output_description": "Output format description",
@@ -128,6 +139,9 @@ Output ONLY a valid JSON object. No explanation, no markdown fences, no preamble
 
 - Output valid JSON and nothing else.
 - Do not include a generator script in your output. Generation is handled by Stage 2.
+- The JSON output must include "difficulty" as an integer from 1 to 30.
+- If the user explicitly specifies a difficulty, the JSON output's "difficulty" value must exactly equal the user-specified difficulty.
+- The selected difficulty must match the actual algorithmic complexity of the problem.
 - The generation_plan must fully describe what each generator should produce, in enough detail
   that Stage 2 can implement it without needing to re-read the problem statement.
 - All group case_count values must sum to total_case_count exactly.
