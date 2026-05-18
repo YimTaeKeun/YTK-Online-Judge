@@ -39,6 +39,8 @@ def __process_data(task_id: str, problem_data: GeneratedProblem, grading_data_pa
             "time": problem_data.limits.time,
             "etcLimit": problem_data.limits.etc_limit
         },
-        "gradingDataPath": grading_data_path
+        "gradingDataPath": grading_data_path,
+        "difficulty": problem_data.difficulty,
+        "tags": problem_data.algorithm_tags
     }
     return json.dumps(dic)
