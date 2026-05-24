@@ -7,6 +7,6 @@ def generate_ai_algorithm_problem(self):
     print(generate_ai_algorithm_problem.name)
     generator = AIProblemGenerator(
         task_id=self.request.id,
-        problem_number=random.randint(1, 10000)
+        problem_number=random.randint(1, 1000000000)
     )
     generator.generate()

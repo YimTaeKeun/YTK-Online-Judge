@@ -31,19 +31,21 @@ class AIProblemGenerator:
         # 채점용 테스트 케이스가 들어갈 경로를 의미합니다.
         while True:
 
+            temp_path = ""
             # 아래는 로컬 테스트 용
             if is_dev():
-                test_case_dir_path = f'{test_case_dir_path}/{str(problem_number)}'
+                temp_path = f'{test_case_dir_path}/{str(problem_number)}'
             else:
                 # 아래는 배포용
-                test_case_dir_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
+                temp_path = f'/work/{test_case_dir_path}/{str(problem_number)}'
 
-            self.test_case_dir_path = test_case_dir_path
-            path = Path(self.test_case_dir_path)
+
+            path = Path(temp_path)
             if pathlib.Path.exists(path):
                 logger.warning("문제 번호 겹침 현상 발생...재시도")
                 problem_number = random.randint(1, 1000000000)
                 continue
+            self.test_case_dir_path = temp_path
             os.makedirs(self.test_case_dir_path, exist_ok=True)
             break
         self.problem_number = problem_number
