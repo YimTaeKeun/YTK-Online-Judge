@@ -125,8 +125,8 @@ def execute(grading_data_path: str, source_code: str, time_out_seconds: float, m
                                 exit 0
                             fi
 
-                            actual=$(tr -d '\r' < "$tmp_out")
-                            expected=$(tr -d '\r' < "$output_file")
+                            actual=$(tr -d '\r' < "$tmp_out" | sed 's/[[:space:]]*$//')
+                            expected=$(tr -d '\r' < "$output_file" | sed 's/[[:space:]]*$//')
                             rm -f "$tmp_out" "$tmp_err"
 
                             if [ "$actual" != "$expected" ]; then
