@@ -6,6 +6,7 @@ from pathlib import Path
 import docker
 from docker.errors import DockerException, ImageNotFound, ContainerError
 import logging
+from . import grading_system_util
 
 logger = logging.getLogger(__name__)
 
@@ -56,93 +57,7 @@ def execute(grading_data_path: str, source_code: str, time_out_seconds: float, m
                     command=[
                         "sh",
                         "-c",
-                        rf"""
-                        set -eu
-                        javac /work/Main.java
-
-                        for input_file in /work/extracted/input*.txt; do
-                            [ -e "$input_file" ] || continue
-
-                            base="$(basename "$input_file")"
-                            num="${{base#input}}"
-                            num="${{num%.txt}}"
-                            output_file="/work/extracted/output${{num}}.txt"
-
-                            if [ ! -f "$output_file" ]; then
-                                echo "WRONG"
-                                echo "MISSING_OUTPUT:$output_file"
-                                exit 0
-                            fi
-
-                            start_ns=$(date +%s%N)
-                            tmp_out=$(mktemp)
-                            tmp_err=$(mktemp)
-
-                            if timeout {time_out_seconds}s java -Xmx{memory_limit_mb}m -cp /work Main < "$input_file" > "$tmp_out" 2> "$tmp_err"; then
-                                status=0
-                            else
-                                status=$?
-                            fi
-
-                            end_ns=$(date +%s%N)
-                            elapsed_ms=$(( (end_ns - start_ns) / 1000000 ))
-
-                            if grep -q "OutOfMemoryError" "$tmp_err"; then
-                                echo "MLE"
-                                echo "FAILED_CASE:$base"
-                                echo "TIME_MS:$elapsed_ms"
-                                echo "LIMIT_MB:{memory_limit_mb}"
-                                rm -f "$tmp_out" "$tmp_err"
-                                exit 0
-                            fi
-
-                            if [ "$status" -eq 137 ] || [ "$status" -eq 139 ]; then
-                                echo "MLE"
-                                echo "FAILED_CASE:$base"
-                                echo "TIME_MS:$elapsed_ms"
-                                echo "LIMIT_MB:{memory_limit_mb}"
-                                rm -f "$tmp_out" "$tmp_err"
-                                exit 0
-                            fi
-
-                            if [ "$status" -eq 124 ]; then
-                                echo "TLE"
-                                echo "FAILED_CASE:$base"
-                                echo "TIME_MS:$elapsed_ms"
-                                echo "LIMIT_MS:{int(time_out_seconds * 1000)}"
-                                rm -f "$tmp_out" "$tmp_err"
-                                exit 0
-                            fi
-
-                            if [ "$status" -ne 0 ]; then
-                                echo "RUNTIME_ERROR"
-                                echo "FAILED_CASE:$base"
-                                echo "TIME_MS:$elapsed_ms"
-                                echo "STDERR<<EOF"
-                                cat "$tmp_err"
-                                echo "EOF"
-                                rm -f "$tmp_out" "$tmp_err"
-                                exit 0
-                            fi
-
-                            actual=$(tr -d '\r' < "$tmp_out" | sed 's/[[:space:]]*$//')
-                            expected=$(tr -d '\r' < "$output_file" | sed 's/[[:space:]]*$//')
-                            rm -f "$tmp_out" "$tmp_err"
-
-                            if [ "$actual" != "$expected" ]; then
-                                echo "WRONG"
-                                echo "FAILED_CASE:$base"
-                                echo "TIME_MS:$elapsed_ms"
-                                echo "<EXPECTED>"
-                                printf '%s\n' "$expected"
-                                echo "<ACTUAL>"
-                                printf '%s\n' "$actual"
-                                exit 0
-                            fi
-                        done
-
-                        echo "ALL_CORRECT"
-                        """
+                        grading_system_util.get_full_command_shell(time_out_seconds, memory_limit_mb, "java")
                     ],
                     volumes={
                         # 호스트 경로와 /work 폴더와 결합
