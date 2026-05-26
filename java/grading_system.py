@@ -8,6 +8,7 @@ import docker
 from docker.errors import DockerException, ImageNotFound, ContainerError
 import logging
 from . import grading_system_util
+from .grading_system_util import available_lang
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,7 @@ HOST_DIR = os.getenv("HOST_GRADING_DIR", str(Path(__file__).resolve().parent))
 # Java 실행 메모리 제한
 # MEMORY_LIMIT_MB = 256
 
-def execute(lang: Literal["java", "python"], grading_data_path: str, source_code: str, time_out_seconds: float, memory_limit_mb: int):
+def execute(lang: available_lang, grading_data_path: str, source_code: str, time_out_seconds: float, memory_limit_mb: int):
     try:
         # Docker 환경과 API 버전을 자동으로 맞춥니다.
         # 호스트 기준으로 생성이 됨

@@ -1,5 +1,11 @@
 
 from typing import Literal
+import sys
+
+# 채점 가능 언어
+available_lang = Literal["java", "python"]
+
+current_module = sys.modules[__name__]
 
 
 # java 설정
@@ -99,17 +105,17 @@ grading_shell = r"""
 """
 # time_out_seconds, memory_limit_mb 설정 해줘야 함
 
-def get_file_name(lang: Literal["java", "python"]):
-    if lang == "java": return java_file_name
-    elif lang == "python": return python_file_name
-    return None
 
-def get_docker_image(lang: Literal["java", "python"]):
-    if lang == "java": return java_docker_image_name
-    elif lang == "python": return python_docker_image_name
-    return None
 
-def get_grading_shell(time_out_seconds, memory_limit_mb, lang: Literal["java"]):
+def get_file_name(lang: available_lang):
+    # 각 언어에 맞는 파일명 반환
+    return getattr(current_module, f"{lang}_file_name", None)
+
+def get_docker_image(lang: available_lang):
+    # 각 언어에 맞는 도커 이미지 반환
+    return getattr(current_module, f"{lang}_docker_image_name", None)
+
+def get_grading_shell(time_out_seconds, memory_limit_mb, lang: available_lang):
     global grading_shell
     run_command = ""
     if lang == "java":
@@ -117,19 +123,19 @@ def get_grading_shell(time_out_seconds, memory_limit_mb, lang: Literal["java"]):
     limit_ms = int(time_out_seconds * 1000)
     return grading_shell.format(time_out_seconds=time_out_seconds, memory_limit_mb=memory_limit_mb, limit_ms=limit_ms, run_command=run_command)
 
-def get_full_command_shell(time_out_seconds, memory_limit_mb, lang: Literal["java", "python"]):
+def get_full_command_shell(time_out_seconds, memory_limit_mb, lang: available_lang):
     global grading_shell
 
     # 컴파일을 필요로 하지 않는 언어
     no_compile_lang_list = ["python"]
 
     # 프로그램 실행 커맨드 설정
-    run_command = ""
     limit_ms = int(time_out_seconds) * 1000
+    run_command = getattr(current_module, f"{lang}_running_cmd", None)
+
+    # java에 포맷팅 필요하므로
     if lang == "java":
-        run_command = java_running_cmd.format(memory_limit_mb=memory_limit_mb)
-    elif lang == "python":
-        run_command = python_running_cmd
+        run_command = run_command.format(memory_limit_mb=memory_limit_mb)
 
     gr_shell = grading_shell.format(time_out_seconds=time_out_seconds, memory_limit_mb=memory_limit_mb, limit_ms=limit_ms,
                          run_command=run_command)
@@ -137,9 +143,7 @@ def get_full_command_shell(time_out_seconds, memory_limit_mb, lang: Literal["jav
 
     if lang not in no_compile_lang_list: # 컴파일을 해야한다면
         # 컴파일 shell 설정
-        compile_shell = ""
-        if lang == "java":
-            compile_shell = java_compile_shell
+        compile_shell = getattr(current_module, f"{lang}_compile_shell", None)
 
         return rf"""
         set -eu
