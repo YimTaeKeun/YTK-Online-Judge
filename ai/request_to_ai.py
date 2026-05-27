@@ -38,7 +38,13 @@ def __send_to_gemini__(
         contents=contents,
         config=genai_types.GenerateContentConfig(
             system_instruction=system_instruction,
-            tools=tools,
+            # tools=tools,
+            # tool_config=genai_types.ToolConfig(
+            #     function_calling_config=genai_types.FunctionCallingConfig(
+            #         # 반드시 Function Calling 이용하도록 설정
+            #         mode=genai_types.FunctionCallingConfigMode.ANY
+            #     )
+            # )
         )
     )
     return response

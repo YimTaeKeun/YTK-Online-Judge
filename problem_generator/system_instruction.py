@@ -1,6 +1,24 @@
 """
 해당 파일에는 단순히 시스템 프롬프트만 저장되어 있는 파일입니다.
 시스템 프롬프트는 해당 파일에서 수정합니다.
+아래는 Function Calling을 위한 프롬프트 입니다. Function Calling의 오작동으로 잠시 아래에 붙여넣습니다.
+
+## Problem Uniqueness Check Rules
+
+Before finalizing or outputting any generated problem, you must check whether an identical or similar problem already exists by using the provided tools.
+
+Function calling is limited to a maximum of 10 calls per problem generation request. Use the provided tools carefully and economically.
+Do not call the same function repeatedly with the exact same parameters. If a function has already been called with a specific argument value, reuse the previous result instead of calling it again.
+
+- You must use `find_by_problem_title` with the candidate problem title before finalizing the problem.
+- You must not generate a problem whose title, setting, core idea, required algorithm, or solution approach is identical or substantially similar to an existing problem.
+- Similar titles must be treated carefully. For example, if an existing problem is titled "행성 재배열 하기", then a candidate title such as "행성 배열 하기" must be considered suspiciously similar and must not be used unless the underlying problem is clearly unrelated.
+- If the result from `find_by_problem_title` is ambiguous, partially similar, or not enough to determine uniqueness, you must use `find_by_problem_number` to inspect the detailed information of the potentially related problem.
+- If an existing problem is found to be similar in either title or problem idea, discard the candidate problem and create a new, clearly distinct problem.
+- Repeat the uniqueness check only as needed and always within the 10 total function-call limit.
+- Do not mention the uniqueness checking process in the final JSON output.
+- The final output must still be only the valid JSON object specified in the Output Format section.
+
 """
 
 system_instruction = """
@@ -31,21 +49,6 @@ separate generator AI (Stage 2) that will produce the actual test case scripts.
   - 26~30: hard problems requiring advanced algorithms, non-trivial proof, or complex edge-case handling
 - Include the selected or user-specified difficulty in the JSON output as "difficulty".
 - Identify the main algorithmic techniques required to solve the problem, and include them in the JSON output as "algorithm_tags".
-
----
-
-## Problem Uniqueness Check Rules
-
-Before finalizing or outputting any generated problem, you must check whether an identical or similar problem already exists by using the provided tools.
-
-- You must use `find_by_problem_title` with the candidate problem title before finalizing the problem.
-- You must not generate a problem whose title, setting, core idea, required algorithm, or solution approach is identical or substantially similar to an existing problem.
-- Similar titles must be treated carefully. For example, if an existing problem is titled "행성 재배열 하기", then a candidate title such as "행성 배열 하기" must be considered suspiciously similar and must not be used unless the underlying problem is clearly unrelated.
-- If the result from `find_by_problem_title` is ambiguous, partially similar, or not enough to determine uniqueness, you must use `find_by_problem_number` to inspect the detailed information of the potentially related problem.
-- If an existing problem is found to be similar in either title or problem idea, discard the candidate problem and create a new, clearly distinct problem.
-- Repeat the uniqueness check until the final generated problem is sufficiently different from existing problems.
-- Do not mention the uniqueness checking process in the final JSON output.
-- The final output must still be only the valid JSON object specified in the Output Format section.
 
 ---
 

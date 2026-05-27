@@ -121,8 +121,9 @@ class AIProblemGenerator:
             contents=content_string,
             tools=[find_by_problem_title, find_by_problem_number]
         )
+        logger.info(response.text)
         data = self.__trim_data(response.text)
-        logger.info(data)
+
         return GeneratedProblem(data)
 
     def __trim_data(self, raw_data):
