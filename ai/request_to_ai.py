@@ -11,13 +11,16 @@ def send(
         contents: str,
         target_ai: AI = AI.GEMINI,
         api_key: str = GOOGLE_AI_API_KEY,
-        model_name: str = GEMINI_MODEL_NAME):
+        model_name: str = GEMINI_MODEL_NAME,
+        tools: list = None
+):
     if target_ai == AI.GEMINI:
         return __send_to_gemini__(
             system_instruction,
             contents,
             model_name,
-            api_key
+            api_key,
+            tools
         )
 
 
@@ -25,14 +28,17 @@ def __send_to_gemini__(
         system_instruction: str,
         contents: str,
         model_name: str = GEMINI_MODEL_NAME,
-        api_key: str = GOOGLE_AI_API_KEY):
+        api_key: str = GOOGLE_AI_API_KEY,
+        tools: list = None
+):
     from google import genai
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=model_name,
         contents=contents,
         config=genai_types.GenerateContentConfig(
-            system_instruction=system_instruction
+            system_instruction=system_instruction,
+            tools=tools,
         )
     )
     return response

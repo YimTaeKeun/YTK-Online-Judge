@@ -18,6 +18,7 @@ from util.result_sender import send_problem
 import pathlib
 from util.decorator import trace, retry
 from config.env_config import is_dev
+from ai.tools import find_by_problem_title, find_by_problem_number
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +118,8 @@ class AIProblemGenerator:
         content_string = "알고리즘 문제를 생성하시오. {\"difficulty\": " + str(difficulty) + "}"
         response = request_to_ai.send(
             system_instruction=system_instruction,
-            contents=content_string
+            contents=content_string,
+            tools=[find_by_problem_title, find_by_problem_number]
         )
         data = self.__trim_data(response.text)
         logger.info(data)

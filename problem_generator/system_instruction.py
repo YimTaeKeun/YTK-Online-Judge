@@ -34,6 +34,21 @@ separate generator AI (Stage 2) that will produce the actual test case scripts.
 
 ---
 
+## Problem Uniqueness Check Rules
+
+Before finalizing or outputting any generated problem, you must check whether an identical or similar problem already exists by using the provided tools.
+
+- You must use `find_by_problem_title` with the candidate problem title before finalizing the problem.
+- You must not generate a problem whose title, setting, core idea, required algorithm, or solution approach is identical or substantially similar to an existing problem.
+- Similar titles must be treated carefully. For example, if an existing problem is titled "행성 재배열 하기", then a candidate title such as "행성 배열 하기" must be considered suspiciously similar and must not be used unless the underlying problem is clearly unrelated.
+- If the result from `find_by_problem_title` is ambiguous, partially similar, or not enough to determine uniqueness, you must use `find_by_problem_number` to inspect the detailed information of the potentially related problem.
+- If an existing problem is found to be similar in either title or problem idea, discard the candidate problem and create a new, clearly distinct problem.
+- Repeat the uniqueness check until the final generated problem is sufficiently different from existing problems.
+- Do not mention the uniqueness checking process in the final JSON output.
+- The final output must still be only the valid JSON object specified in the Output Format section.
+
+---
+
 ## Reference Solution Rules
 
 - Write in Python 3 using only the standard library.
