@@ -1,30 +1,9 @@
-import styled, {keyframes} from "styled-components"
+import styled from "styled-components"
 import Header from "../components/Header"
 import kakaoLoginImg from "../assets/kakao_login_button_img.png"
 import naverLoginImg from "../assets/naver_login_button_img.png"
-const moveGradient = keyframes`
-    from{
-        background-position: 0% 50%;
-    }
-    50%{
-        background-position: 100% 50%;
-    }
-    to{
-        background-position: 0% 50%;
-    }
-`
+import { ImgButton, animation } from "../styles/components"
 
-const downToUp = keyframes`
-    from{
-       transform: translateY(100px);
-       opacity: 0;
-    }
-
-    to{
-        transform: translateY(0);
-       opacity: 1;
-    }
-`
 
 const MainContainer = styled.div`
     display: flex;
@@ -35,7 +14,7 @@ const MainContainer = styled.div`
     background-size: 400% 400%;
     background-attachment: fixed;
     /* background-image: linear-gradient(to right, #DA4453 0%, #89216B 100%); */
-    animation-name: ${moveGradient};
+    animation-name: ${animation.gradient};
     animation-duration: 15s;
     /* 무한 반복 */
     animation-iteration-count: infinite;
@@ -74,7 +53,7 @@ const LoginContainer = styled.div`
     border: 1px solid orange;
     width: 100%;
     max-width: 420px;
-    animation: ${downToUp} 0.5s ease-out;
+    animation: ${animation.slideUp} 0.5s ease-out;
 `
 
 const Title = styled.h1`
@@ -86,26 +65,6 @@ const Title = styled.h1`
   letter-spacing: -0.5px;
   
 `
-
-const ImgButton = styled.img`
-    cursor: pointer;
-    width: 100%;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
-    border: none;
-
-    &:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-      filter: brightness(1.05);
-    }
-
-    &:active {
-      transform: translateY(-1px);
-    }
-`
-
 
 const LoginScreen = () => {
     

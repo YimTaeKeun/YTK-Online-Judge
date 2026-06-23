@@ -1,29 +1,7 @@
-import styled, { keyframes } from "styled-components"
+import styled from "styled-components"
 import Header from "../components/Header"
+import { animation } from "../styles/components"
 
-const moveGradient = keyframes`
-    from{
-        background-position: 0% 50%;
-    }
-    50%{
-        background-position: 100% 50%;
-    }
-    to{
-        background-position: 0% 50%;
-    }
-`
-
-const downToUp = keyframes`
-    from{
-       transform: translateY(100px);
-       opacity: 0;
-    }
-
-    to{
-        transform: translateY(0);
-       opacity: 1;
-    }
-`
 
 const MainContainer = styled.div`
     display: flex;
@@ -34,7 +12,7 @@ const MainContainer = styled.div`
     background-size: 400% 400%;
     background-attachment: fixed;
     /* background-image: linear-gradient(to right, #DA4453 0%, #89216B 100%); */
-    animation-name: ${moveGradient};
+    animation-name: ${animation.gradient};
     animation-duration: 15s;
     /* 무한 반복 */
     animation-iteration-count: infinite;
@@ -62,7 +40,7 @@ const ThreeTextContainer = styled.div`
 const Text = styled.div`
     font-size: 20px;
     font-weight: 400;
-    animation-name: ${downToUp};
+    animation-name: ${animation.slideUp};
     animation-duration: 1s;
     font-family: "Dancing Script", cursive;
 `
@@ -74,7 +52,7 @@ const MarginBox = styled.div`
 const MainTitle = styled.p`
     font-size: 60px;
     font-weight: 700;
-    animation-name: ${downToUp};
+    animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-delay: 3s;
     animation-fill-mode: backwards;
@@ -90,7 +68,7 @@ const TransButton = styled.button`
     cursor: pointer;
     font-size: 15px;
     font-weight: 500;
-    animation-name: ${downToUp};
+    animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-fill-mode: backwards;
      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.23);
