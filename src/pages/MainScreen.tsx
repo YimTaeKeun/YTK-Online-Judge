@@ -1,6 +1,5 @@
 import styled, { keyframes } from "styled-components"
 import Header from "../components/Header"
-import Footer from "../components/Footer"
 
 const moveGradient = keyframes`
     from{
@@ -116,7 +115,6 @@ const MainScreen = () => {
             <MainTitle>ytk Oline Judge</MainTitle>
             <TransButton style={{animationDelay: "4s"}}>문제 풀러 가기</TransButton>
         </BodyContainer>
-        {/* <Footer/> */}
     </MainContainer>
 }
 

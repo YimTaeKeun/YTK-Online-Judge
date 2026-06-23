@@ -29,7 +29,6 @@ const Logo = styled.p`
 // 로고의 오른쪽 부분
 const HeaderRightBox = styled.div`
     display: grid;
-    // 회원가입 로그인 (1), 메뉴 (4)
     grid-template-rows: 20px 1fr;
 `
 
@@ -57,6 +56,13 @@ const UqButton = styled.button`
     }
 `
 
+const LoginText = styled.p`
+    text-decoration: underline;
+    font-size: 15px;
+    margin: 0;
+    cursor: pointer;
+`
+
 const Header = () => {
     return <HeaderComponent>
         <LogoBox>
@@ -65,9 +71,10 @@ const Header = () => {
         
         <HeaderRightBox>
             <UserInfoBox>
-                <p style={{margin: 0, fontSize: "15px"}}>유저 환영합니다.</p>
+                <LoginText>로그인/회원가입</LoginText>
             </UserInfoBox>
             <MenuBox>
+                <UqButton>소개</UqButton>
                 <UqButton>문제</UqButton>
                 <UqButton>채점 현황</UqButton>
             </MenuBox>
