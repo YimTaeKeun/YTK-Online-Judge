@@ -1,9 +1,18 @@
 /* 글씨체 임포트 */
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap');
 
-/* 가장 근본이 되는 index.html에 대한 css */
-body, html, #root{
-  margin: 0%;
-  padding: 0%;
+/* 글로벌 박스 사이징 및 모바일 대응 */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body, html, #root {
+  margin: 0;
+  padding: 0;
   height: 100%;
+  min-width: 0;
+}
+
+body {
+  overflow-x: hidden;
 }
