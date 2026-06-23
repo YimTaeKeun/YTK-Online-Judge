@@ -33,7 +33,7 @@ const moveGradient = keyframes`
 
 const slideUp = keyframes`
     from{
-       transform: translateY(100px);
+       transform: translateY(50px);
        opacity: 0;
     }
 

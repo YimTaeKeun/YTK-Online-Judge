@@ -6,6 +6,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import problemDummy from "../dummys/problem_data.json";
+import { animation } from "../styles/components"
 
 const Body = styled.div`
 /* 플렉스 아이템이 부모 요소의 남은 공간을 자신의 비율 만큼 채우도록 만듦 */
@@ -22,6 +23,8 @@ const Container = styled.div`
     width: 100%;
     margin: 0 auto;
     padding: 0 8px;
+    animation-name: ${animation.slideUp};
+    animation-duration: 0.5s;
 `
 
 const ProblemCard = styled.div`
