@@ -50,8 +50,8 @@ const BodyContainer = styled.div`
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    padding-bottom: 25%;
-    padding-top: 10%;
+    /* padding-bottom: 25%; */
+    /* padding-top: 10%; */
     flex: 1;
 `
 const ThreeTextContainer = styled.div`
@@ -65,6 +65,7 @@ const Text = styled.div`
     font-weight: 400;
     animation-name: ${downToUp};
     animation-duration: 1s;
+    font-family: "Dancing Script", cursive;
 `
 
 const MarginBox = styled.div`
@@ -78,6 +79,7 @@ const MainTitle = styled.p`
     animation-duration: 1s;
     animation-delay: 3s;
     animation-fill-mode: backwards;
+    font-family: 'Dancing Script', cursive;
 `
 
 const TransButton = styled.button`
@@ -114,7 +116,7 @@ const MainScreen = () => {
             <MainTitle>ytk Oline Judge</MainTitle>
             <TransButton style={{animationDelay: "4s"}}>문제 풀러 가기</TransButton>
         </BodyContainer>
-        <Footer/>
+        {/* <Footer/> */}
     </MainContainer>
 }
 
