@@ -92,11 +92,11 @@ const TableItem = styled.tr<{ difficulty: number}>`
     background-color: ${
         props => {
             let diff = props.difficulty;
-            if(diff < 5) return 'rgba(212, 237, 218, 0.8)';
-            if(diff < 10) return 'rgba(238, 221, 38, 0.8)';
-            if(diff < 15) return 'rgba(228, 156, 33, 0.8)';
-            if(diff < 20) return 'rgba(207, 76, 24, 0.8)';
-            if(diff < 25) return 'rgba(214, 57, 21, 0.9)';
+            if(diff <= 5) return 'rgba(212, 237, 218, 0.8)';
+            if(diff <= 10) return 'rgba(238, 221, 38, 0.8)';
+            if(diff <= 15) return 'rgba(228, 156, 33, 0.8)';
+            if(diff <= 20) return 'rgba(207, 76, 24, 0.8)';
+            if(diff <= 25) return 'rgba(214, 57, 21, 0.9)';
             return 'rgba(255, 0, 0, 0.8)';
         }
     };
