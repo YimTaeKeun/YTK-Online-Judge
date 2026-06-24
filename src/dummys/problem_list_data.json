@@ -1,0 +1,22 @@
+[
+    { "id": "1", "title": "Two Sum", "difficulty": 3 },
+    { "id": "2", "title": "Add Two Numbers", "difficulty": 7 },
+    { "id": "3", "title": "Longest Substring Without Repeating Characters", "difficulty": 10 },
+    { "id": "4", "title": "Median of Two Sorted Arrays", "difficulty": 24 },
+    { "id": "5", "title": "Longest Palindromic Substring", "difficulty": 14 },
+    { "id": "6", "title": "Zigzag Conversion", "difficulty": 9 },
+    { "id": "7", "title": "Reverse Integer", "difficulty": 4 },
+    { "id": "8", "title": "String to Integer (atoi)", "difficulty": 12 },
+    { "id": "9", "title": "Palindrome Number", "difficulty": 2 },
+    { "id": "10", "title": "Regular Expression Matching", "difficulty": 28 },
+    { "id": "11", "title": "Container With Most Water", "difficulty": 11 },
+    { "id": "12", "title": "Integer to Roman", "difficulty": 8 },
+    { "id": "13", "title": "Roman to Integer", "difficulty": 5 },
+    { "id": "14", "title": "Longest Common Prefix", "difficulty": 1 },
+    { "id": "15", "title": "3Sum", "difficulty": 15 },
+    { "id": "16", "title": "3Sum Closest", "difficulty": 16 },
+    { "id": "17", "title": "Letter Combinations of a Phone Number", "difficulty": 6 },
+    { "id": "18", "title": "4Sum", "difficulty": 18 },
+    { "id": "19", "title": "Remove Nth Node From End of List", "difficulty": 13 },
+    { "id": "20", "title": "Valid Parentheses", "difficulty": 4 }
+]
