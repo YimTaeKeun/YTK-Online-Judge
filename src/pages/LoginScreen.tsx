@@ -66,6 +66,20 @@ const Title = styled.h1`
   
 `
 
+const navigateToKakaoLogin = () => {
+    const kakaoRestApiKey = import.meta.env.VITE_KAKAO_API_KEY
+    const kakaoCallbackUrl = import.meta.env.VITE_KAKAO_REDIRECT_URI
+    const KAKAO_AUTH_URL = `https://kauth.kakao.com/oauth/authorize?client_id=${kakaoRestApiKey}&redirect_uri=${kakaoCallbackUrl}&response_type=code`;
+    window.location.href = KAKAO_AUTH_URL;
+}
+
+const navigateToNaverLogin = () => {
+    const naverApiKey = import.meta.env.VITE_NAVER_CLIENT_ID
+    const naverCallbackUrl = import.meta.env.VITE_NAVER_REDIRECT_URI
+    const NAVER_AUTH_URL = `https://nid.naver.com/oauth2.0/authorize?response_type=code&client_id=${naverApiKey}&redirect_uri=${naverCallbackUrl}&state=ytkoj`;
+    window.location.href = NAVER_AUTH_URL;
+}
+
 const LoginScreen = () => {
     
     return <MainContainer>
@@ -76,9 +90,11 @@ const LoginScreen = () => {
                 <Divider/>
                 <ImgButton
                 src={kakaoLoginImg} alt="카카오 로그인"
+                onClick={navigateToKakaoLogin}
                 />
                 <ImgButton
                 src={naverLoginImg} alt="네이버 로그인"
+                onClick={navigateToNaverLogin}
                 />
             </LoginContainer>
         </BodyContainer>
