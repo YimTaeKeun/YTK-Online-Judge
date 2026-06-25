@@ -146,6 +146,26 @@ const CodeEditor = styled.textarea`
     }
 `
 
+const GradientButton = styled.button`
+    flex: 1;
+    width: 100%;
+    padding: 12px 24px;
+    /* 보더 없앰 */
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(to right, #da4453, #89216b);
+    color: white;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(218, 68, 83, 0.3);
+    }
+`
+
 const CodeSubmitScreen = () => {
     return <GradientBackground>
         <Header />
@@ -175,7 +195,7 @@ const CodeSubmitScreen = () => {
                     <CodeEditorBox>
                         <CodeEditor placeholder="여기에 코드를 입력해주세요."/>
                     </CodeEditorBox>
-                    
+                    <GradientButton>제출하기</GradientButton>
                     
                 </BoxContainer>
             </ContentWrapper>

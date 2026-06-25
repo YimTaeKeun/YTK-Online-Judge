@@ -1,0 +1,264 @@
+import Header from "../components/Header"
+import { GradientBackground } from "../styles/GradientBackgrond"
+import styled from "styled-components"
+import { animation } from "../styles/components"
+import PaginationComponent from "../components/PaginationComponent"
+import SubmissionData from "../dummys/submission_status.json";
+
+// 상태 메시지 변환
+const getStatusText = (status: string) => {
+  const statusMap: Record<string, string> = {
+    COMPLETE: '정답',
+    PENDING: '채점 대기',
+    RUNTIME_ERROR: '런타임 에러',
+    WRONG: '오답'
+  }
+  return statusMap[status] || status
+}
+
+const Body = styled.div`
+    flex: 1;
+    width: 100%;
+    padding: 40px 20px;
+    overflow-y: auto;
+    background: transparent;
+    min-width: 0;
+`
+
+const Container = styled.div`
+    border-radius: 16px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 40px;
+    animation-name: ${animation.slideUp};
+    animation-duration: 0.5s;
+    background: linear-gradient(135deg, #fff8e8 0%, #f4ebd7 100%);
+    box-sizing: border-box;
+
+    @media (max-width: 768px) {
+        padding: 16px 16px 24px;
+    }
+`
+
+const Title = styled.div`
+    font-size: 30px;
+    font-weight: 600;
+
+    @media (max-width: 768px) {
+        font-size: 24px;
+    }
+`
+
+const FilterBox = styled.div`
+    margin-top: 20px;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+
+    div{
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+        font-weight: 500;
+    }
+
+    input{
+        border-radius: 10px;
+        border: 2px solid gray;
+        min-height: 40px;
+        width: min(100%, 15rem);
+        flex: 1 1 15rem;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+        gap: 0.75rem;
+        align-items: stretch;
+
+        div {
+            width: 100%;
+        }
+
+        input {
+            width: 100%;
+        }
+    }
+`
+
+const Button = styled.button`
+    border-radius: 10px;
+    background-color: transparent;
+    border: 1px solid gray;
+    min-height: 40px;
+    width: 5rem;
+    cursor: pointer;
+    /* 수평거리 수직거리 흐림반경 번짐반경 색상 내부그림자 */
+    box-shadow: 1px 1px 0px 0px gray;
+
+    &:hover{
+        
+        transform: translateY(1px);
+    }
+    &:active{
+        box-shadow: 0px 0px 0px 0px gray;
+    }
+
+    /* 모바일 화면에서  */
+    @media (max-width: 768px) {
+        width: 100%;
+        max-width: 8rem;
+    }
+`
+
+const StatusBox = styled.div`
+    overflow-x: auto;
+    margin-top: 2rem;
+`
+
+const StatusTable = styled.table`
+    border-radius: 20px;
+    overflow: hidden;
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+
+    thead{
+        background-color: #f2aa6a;
+        color: black;
+    }
+
+    tbody{
+        background-color: transparent;
+        tr{
+            border-bottom: 1px solid black;
+            transition: all 0.25s ease-in-out;
+
+            &:hover{
+                background-color: #f8e3c8;
+            }
+        }
+    }
+
+    th, td {
+        padding: 12px 10px;
+        text-align: center;
+        align-items: center;
+        /* white-space: nowrap; */
+    }
+    /* tr{
+        border-bottom: 1px solid black;
+        transition: all 0.25s ease-in-out;
+
+        &:hover{
+            background-color: #f8e3c8;
+        }
+    } */
+`
+
+
+const TableItem = styled.td`
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70px;
+
+    @media (max-width: 768px) {
+        max-width: 140px;
+    }
+`
+
+const ProblemLinkText = styled.a`
+    color: #8a820c;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease-in-out;
+
+    &:hover {
+        color: #334155;
+        text-decoration: underline;
+    }
+`
+
+const StatusBadge = styled.div<{status: string}>`
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background-color: ${
+        (props) => {
+            switch(props.status){
+                case 'COMPLETE':
+                    return '#d4edda'
+                case 'PENDING':
+                    return '#fff3cd';
+                case 'RUNTIME_ERROR':
+                    return '#f8d7da';
+                case 'WRONG':
+                    return '#f8d7da';
+                default:
+                    return 'gray';
+            }
+        }
+    };
+    border-radius: 10px;
+`
+
+const CodeSubmitStatusScreen = () => {
+    return <GradientBackground>
+        <Header />
+        <Body>
+            <Container>
+                <Title>채점 현황</Title>
+                <FilterBox>
+                    <div>사용자 검색</div>
+                    <input placeholder="사용자 아이디 입력...."/>
+                    <Button>검색</Button>
+                </FilterBox>
+                <StatusBox>
+                    <StatusTable>
+                        <thead>
+                            <tr>
+                                <th>제출 번호</th>
+                                <th  style={{maxWidth: "40px"}}>문제 번호</th>
+                                <th>문제 제목</th>
+                                <th>제출자</th>
+                                <th>결과</th>
+                                <th>언어</th>
+                                <th>제출 시간</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                SubmissionData.content.map(
+                                    ((each) => {
+                                        return <tr>
+                                            <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.submissionId}</TableItem>
+                                            <TableItem style={{maxWidth: "10px"}}><ProblemLinkText>{each.problemId}</ProblemLinkText></TableItem>
+                                            <TableItem style={{maxWidth: "20px"}}><ProblemLinkText>{each.problemTitle}</ProblemLinkText></TableItem>
+                                            <TableItem>{each.userHandle}</TableItem>
+                                            <TableItem>
+                                                <StatusBadge status={each.status}>
+                                                    {getStatusText(each.status)}
+                                                </StatusBadge>
+                                                
+                                            </TableItem>
+                                            <TableItem>{each.lang}</TableItem>
+                                            <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.createdAt}</TableItem>
+                                        </tr>
+                                    })
+                                )
+                            }
+                        </tbody>
+                    </StatusTable>
+                </StatusBox>
+                <PaginationComponent
+                    totalPage={10} nowPageNumber={1} handlePageFunc={(targetPage: number) => {
+                }}/>
+            </Container>
+        </Body>
+    </GradientBackground>
+}
+
+export default CodeSubmitStatusScreen
