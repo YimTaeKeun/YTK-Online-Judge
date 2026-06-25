@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import styled from "styled-components"
+import { useUser } from "../contexts/UserContext"
+import { useEffect } from "react"
 
 // 해당 컴포넌트는 헤더를 위한 공간이 그리드로 구성되어 있다고 판단합니다.
 // 이에따라 부모 컴포넌트의 높이 100%를 속성으로 가지도록 합니다.
@@ -64,8 +66,17 @@ const LoginText = styled.p`
     cursor: pointer;
 `
 
+const UserText = styled.p`
+    font-size: 15px;
+    margin: 0;
+`
+
 const Header = () => {
     const navigate = useNavigate()
+    const {userName, isLoggedIn, hasHandle, logout} = useUser();
+    useEffect(() => {
+      if(isLoggedIn && !hasHandle) navigate("/set-handle")
+    }, [isLoggedIn, hasHandle, navigate])
 
     return <HeaderComponent>
         <LogoBox>
@@ -74,7 +85,16 @@ const Header = () => {
         
         <HeaderRightBox>
             <UserInfoBox>
-                <LoginText onClick={() => navigate('/login')}>로그인/회원가입</LoginText>
+                {
+                (isLoggedIn) ?
+                    <div style={{display: "flex", gap: "1rem"}}>
+                        <UserText>{userName}님 환영합니다</UserText>
+                        <LoginText onClick={logout}>로그아웃</LoginText>
+                    </div>
+                    
+                    :
+                    <LoginText onClick={() => navigate('/login')}>로그인/회원가입</LoginText>
+                }
             </UserInfoBox>
             <MenuBox>
                 <UqButton>소개</UqButton>

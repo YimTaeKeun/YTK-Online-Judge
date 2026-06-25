@@ -8,11 +8,14 @@ import CodeSubmitScreen from './pages/CodeSubmitScreen'
 import CodeSubmitStatusScreen from './pages/CodeSubmitStatusScreen'
 import SetHandleScreen from './pages/SetHandleScreen'
 import SocialAuthRedirect from './pages/SocialAuthRedirect'
+import { UserProvider } from './contexts/UserContext'
 
 function App() {
 
   return (
-    <BrowserRouter>
+    // 유저 프로바이더로 감싸서 정보 전달
+    <UserProvider>
+      <BrowserRouter>
         <Routes>
           <Route path='/' element={<MainScreen />}/>
           <Route path='/login' element={<LoginScreen />}/>
@@ -24,6 +27,7 @@ function App() {
           <Route path='/oauth/callback' element={<SocialAuthRedirect />} />
         </Routes>
       </BrowserRouter>
+    </UserProvider>
   )
 }
 
