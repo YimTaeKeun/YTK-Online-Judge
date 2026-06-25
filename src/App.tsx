@@ -16,7 +16,7 @@ function App() {
         <Routes>
           <Route path='/' element={<MainScreen />}/>
           <Route path='/login' element={<LoginScreen />}/>
-          <Route path='/problem' element={<ProblemListScreen/>}/>
+          <Route path='/problems' element={<ProblemListScreen/>}/>
           <Route path='/problems/:id' element={<ProblemDetail />} />
           <Route path='/problems/submit' element={<CodeSubmitScreen />}/>
           <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>

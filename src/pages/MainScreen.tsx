@@ -1,6 +1,7 @@
 import styled from "styled-components"
 import Header from "../components/Header"
 import { animation } from "../styles/components"
+import { useNavigate } from "react-router-dom"
 
 
 const MainContainer = styled.div`
@@ -80,6 +81,9 @@ const TransButton = styled.button`
 
 
 const MainScreen = () => {
+
+    const navigate = useNavigate()
+
     return <MainContainer className="MainContainer">
         <Header/>
         <BodyContainer>
@@ -91,7 +95,7 @@ const MainScreen = () => {
                 <Text style={{animationDelay: "2s", animationFillMode: "backwards"}}>끝없는 성장</Text>
             </ThreeTextContainer>
             <MainTitle>ytk Oline Judge</MainTitle>
-            <TransButton style={{animationDelay: "4s"}}>문제 풀러 가기</TransButton>
+            <TransButton style={{animationDelay: "4s"}} onClick={() => navigate('/problems')}>문제 풀러 가기</TransButton>
         </BodyContainer>
     </MainContainer>
 }

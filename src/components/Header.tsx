@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom"
 import styled from "styled-components"
 
 // 해당 컴포넌트는 헤더를 위한 공간이 그리드로 구성되어 있다고 판단합니다.
@@ -64,19 +65,21 @@ const LoginText = styled.p`
 `
 
 const Header = () => {
+    const navigate = useNavigate()
+
     return <HeaderComponent>
         <LogoBox>
-            <Logo>ytkoj</Logo>
+            <Logo onClick={() => navigate('/')}>ytkoj</Logo>
         </LogoBox>
         
         <HeaderRightBox>
             <UserInfoBox>
-                <LoginText>로그인/회원가입</LoginText>
+                <LoginText onClick={() => navigate('/login')}>로그인/회원가입</LoginText>
             </UserInfoBox>
             <MenuBox>
                 <UqButton>소개</UqButton>
-                <UqButton>문제</UqButton>
-                <UqButton>채점 현황</UqButton>
+                <UqButton onClick={() => navigate('/problems')}>문제</UqButton>
+                <UqButton onClick={() => navigate('/submissions')}>채점 현황</UqButton>
             </MenuBox>
         </HeaderRightBox>
     </HeaderComponent>
