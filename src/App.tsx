@@ -6,6 +6,7 @@ import ProblemDetail from './pages/ProblemDetail'
 import ProblemListScreen from './pages/ProblemListScreen'
 import CodeSubmitScreen from './pages/CodeSubmitScreen'
 import CodeSubmitStatusScreen from './pages/CodeSubmitStatusScreen'
+import SetHandleScreen from './pages/SetHandleScreen'
 
 function App() {
 
@@ -17,6 +18,7 @@ function App() {
           <Route path='/problem' element={<ProblemListScreen/>}/>
           <Route path='/problems/submit' element={<CodeSubmitScreen />}/>
           <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>
+          <Route path='/set-handle' element={<SetHandleScreen />} />
         </Routes>
       </BrowserRouter>
   )
