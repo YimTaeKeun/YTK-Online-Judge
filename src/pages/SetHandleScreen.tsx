@@ -92,7 +92,7 @@ const CheckButton = styled.button`
     border: 1px solid black;
 
     &:hover{
-        transform: translateY(1px);
+        transform: translateY(-1px);
     }
 `
 
@@ -104,7 +104,7 @@ const SetButton = styled.button`
     border: 1px solid black;
 
     &:hover{
-        transform: translateY(1px);
+        transform: translateY(-1px);
     }
 `
 
