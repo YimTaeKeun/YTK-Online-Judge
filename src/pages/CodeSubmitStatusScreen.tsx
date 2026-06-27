@@ -3,7 +3,10 @@ import { GradientBackground } from "../styles/GradientBackgrond"
 import styled from "styled-components"
 import { animation } from "../styles/components"
 import PaginationComponent from "../components/PaginationComponent"
-import SubmissionData from "../dummys/submission_status.json";
+// import SubmissionData from "../dummys/submission_status.json";
+import { getSubmissionList } from "../apis/Apis"
+import { useEffect, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 // 상태 메시지 변환
 const getStatusText = (status: string) => {
@@ -205,7 +208,49 @@ const StatusBadge = styled.div<{status: string}>`
     border-radius: 10px;
 `
 
+interface SubmissionDataInterface{
+    submissionId: string,
+    problemId: number,
+    problemTitle: string,
+    lang: string,
+    userHandle: string,
+    status: string,
+    message: string,
+    createdAt: string
+}
+
 const CodeSubmitStatusScreen = () => {
+    const [searchParams] = useSearchParams()
+    const [submissionData, setSubmissionData] = useState<SubmissionDataInterface[] | null>(null);
+    const [totalPage, setTotalPage] = useState(1)
+
+    const [searchText, setSearchText] = useState('')
+    
+    const navigate = useNavigate()
+
+    // 현재 페이지
+    const nowPage = searchParams.get('page') || '1'
+    // 검색할 유저
+    const handle = searchParams.get('handle')
+
+    useEffect(() => {
+        if(handle && handle != '') setSearchText(handle)
+        getSubmissionList(Number(nowPage), handle)
+        .then((data) => {
+            setSubmissionData(data.content)
+            setTotalPage(data.page.totalPages)
+        })
+    }, [window.location.search])
+
+    const buildSearchUrl = (page: string) => {
+        const params = new URLSearchParams()
+        // url 파라미터로부터 가져온 검색 텍스트를 가져옴
+        if(handle && handle != '') params.set('handle', handle)
+        params.set('page', page)
+        return `/submissions?${params.toString()}`
+    }
+
+
     return <GradientBackground>
         <Header />
         <Body>
@@ -213,8 +258,10 @@ const CodeSubmitStatusScreen = () => {
                 <Title>채점 현황</Title>
                 <FilterBox>
                     <div>사용자 검색</div>
-                    <input placeholder="사용자 아이디 입력...."/>
-                    <Button>검색</Button>
+                    <input placeholder="사용자 아이디 입력...." value={searchText} onChange={(e) => setSearchText(e.target.value)}/>
+                    <Button onClick={() => {
+                        if(searchText.trim() != '') navigate(`/submissions?handle=${encodeURIComponent(searchText)}`)
+                    }} >검색</Button>
                 </FilterBox>
                 <StatusBox>
                     <StatusTable>
@@ -231,12 +278,13 @@ const CodeSubmitStatusScreen = () => {
                         </thead>
                         <tbody>
                             {
-                                SubmissionData.content.map(
+                                (submissionData != null && submissionData.length > 0) ?
+                                submissionData.map(
                                     ((each) => {
                                         return <tr>
                                             <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.submissionId}</TableItem>
-                                            <TableItem style={{maxWidth: "10px"}}><ProblemLinkText>{each.problemId}</ProblemLinkText></TableItem>
-                                            <TableItem style={{maxWidth: "20px"}}><ProblemLinkText>{each.problemTitle}</ProblemLinkText></TableItem>
+                                            <TableItem style={{maxWidth: "10px"}}><ProblemLinkText onClick={() => navigate(`/problems/${each.problemId}`)}>{each.problemId}</ProblemLinkText></TableItem>
+                                            <TableItem style={{maxWidth: "20px"}}><ProblemLinkText onClick={() => navigate(`/problems/${each.problemId}`)}>{each.problemTitle}</ProblemLinkText></TableItem>
                                             <TableItem>{each.userHandle}</TableItem>
                                             <TableItem>
                                                 <StatusBadge status={each.status}>
@@ -248,13 +296,20 @@ const CodeSubmitStatusScreen = () => {
                                             <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.createdAt}</TableItem>
                                         </tr>
                                     })
-                                )
+                                ):
+                                <tr style={{display: "flex", justifyContent: "center", width: "100%"}}>
+                                    <div>
+                                        채점 데이터가 없습니다
+                                    </div>
+                                </tr>
+                                
                             }
                         </tbody>
                     </StatusTable>
                 </StatusBox>
                 <PaginationComponent
-                    totalPage={10} nowPageNumber={1} handlePageFunc={(targetPage: number) => {
+                    totalPage={totalPage} nowPageNumber={Number(nowPage)} handlePageFunc={(targetPage: number) => {
+                        navigate(buildSearchUrl(targetPage.toString()))
                 }}/>
             </Container>
         </Body>

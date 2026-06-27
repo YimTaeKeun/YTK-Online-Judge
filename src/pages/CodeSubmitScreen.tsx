@@ -2,6 +2,11 @@ import Header from "../components/Header"
 import { GradientBackground } from "../styles/GradientBackgrond"
 import styled from "styled-components"
 import { animation } from "../styles/components"
+import { useEffect, useState } from "react"
+import { getProblemDetail } from "../apis/Apis"
+import { useNavigate, useParams } from "react-router-dom"
+import { submitSolution } from '../apis/Apis'
+import { useUser } from "../contexts/UserContext"
 
 // 제출 가능한 언어
 const LANGUAGES = [
@@ -166,14 +171,93 @@ const GradientButton = styled.button`
     }
 `
 
+interface Limits{
+    time: string
+    memory: string
+    etcLimit: string
+}
+
+interface ProblemDataInterface{
+    title: string
+    difficulty: number
+    tags: string[]
+    content: string
+    inputDescription: string
+    outputDescription: string
+    inputEx: string
+    outputEx: string
+    limits: Limits
+    status: string
+}
+
 const CodeSubmitScreen = () => {
+    const { id } = useParams()
+    const [userCode, setUserCode] = useState('');
+    const [lang, setLang] = useState('java')
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const { isLoggedIn } = useUser()
+    const navigate = useNavigate()
+
+    const [problemData, setProblemData] = useState<ProblemDataInterface>({
+            title: '',
+            difficulty: 0,
+            tags: [''],
+            content: '',
+            inputDescription: '',
+            outputDescription: '',
+            inputEx: '',
+            outputEx: '',
+            limits: {
+                time: '',
+                memory: '',
+                etcLimit: ''
+            },
+            status: ''
+    });
+
+    useEffect(() => {
+
+        getProblemDetail(Number(id))
+            .then((data) => [
+                setProblemData(data)
+            ])
+            .catch((err) => console.log(err))
+    },[])
+
+
+    const handleSubmitCode = async () => {
+        // 로그인 되지 않은 유저 차단
+        if(!isLoggedIn){
+            alert('로그인이 필요합니다.')
+            navigate('/login')
+            return
+        }
+
+        // 빈 코드 제출 차단
+        if(!userCode.trim()){
+            alert('코드를 입력해주세요')
+            return
+        }
+
+        // 코드 제출
+        setIsSubmitting(true)
+        try {
+            await submitSolution(Number(id), userCode, lang)
+            navigate('/submissions')
+        } catch (error) {
+            alert('제출 중 오류가 발생했습니다.')
+        } finally {
+            setIsSubmitting(false)
+        }
+        
+    }
     return <GradientBackground>
         <Header />
         <Body>
             <ContentWrapper>
                 <MetaInfoBox>
-                    <ProblemNumber>문제 #1000</ProblemNumber>
-                    <Title>문제 제목</Title>
+                    <ProblemNumber># {id}</ProblemNumber>
+                    <Title>{problemData.title}</Title>
                 </MetaInfoBox>
                 <BoxContainer>
                     <TipBox>
@@ -184,7 +268,10 @@ const CodeSubmitScreen = () => {
                     </TipBox>
                     <LangSelectArea>
                         <h1 style={{margin: "0", marginBottom: "10px"}}>언어 선택</h1>
-                        <LangSelect>
+                        <LangSelect
+                        value={lang}
+                        onChange={(e) => setLang(e.target.value)}
+                        >
                             {LANGUAGES.map((lang) => (
                                 <option key={lang.value} value={lang.value}>
                                     {lang.label}
@@ -193,9 +280,11 @@ const CodeSubmitScreen = () => {
                         </LangSelect>
                     </LangSelectArea>
                     <CodeEditorBox>
-                        <CodeEditor placeholder="여기에 코드를 입력해주세요."/>
+                        <CodeEditor placeholder="여기에 코드를 입력해주세요." onChange={(e) => setUserCode(e.target.value)}/>
                     </CodeEditorBox>
-                    <GradientButton>제출하기</GradientButton>
+                    <GradientButton onClick={handleSubmitCode} disabled={isSubmitting}>
+                        {(isSubmitting) ? '제출중...' : '제출하기'}
+                    </GradientButton>
                     
                 </BoxContainer>
             </ContentWrapper>

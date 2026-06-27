@@ -21,7 +21,7 @@ function App() {
           <Route path='/login' element={<LoginScreen />}/>
           <Route path='/problems' element={<ProblemListScreen/>}/>
           <Route path='/problems/:id' element={<ProblemDetail />} />
-          <Route path='/problems/submit' element={<CodeSubmitScreen />}/>
+          <Route path='/problems/submit/:id' element={<CodeSubmitScreen />}/>
           <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>
           <Route path='/set-handle' element={<SetHandleScreen />} />
           <Route path='/oauth/callback' element={<SocialAuthRedirect />} />

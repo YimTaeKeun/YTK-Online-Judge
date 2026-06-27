@@ -5,8 +5,10 @@ import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
-import problemDummy from "../dummys/problem_data.json";
 import { animation } from "../styles/components"
+import { useEffect , useState } from "react"
+import { getProblemDetail } from "../apis/Apis"
+import { useNavigate, useParams } from "react-router-dom"
 
 const Body = styled.div`
 /* 플렉스 아이템이 부모 요소의 남은 공간을 자신의 비율 만큼 채우도록 만듦 */
@@ -147,9 +149,53 @@ const GradientButton = styled.button`
     }
 `
 
+interface Limits{
+    time: string
+    memory: string
+    etcLimit: string
+}
+
+interface ProblemDataInterface{
+    title: string
+    difficulty: number
+    tags: string[]
+    content: string
+    inputDescription: string
+    outputDescription: string
+    inputEx: string
+    outputEx: string
+    limits: Limits
+    status: string
+}
+
 const ProblemDetail = () => {
-    // Sample data - 실제 데이터로 교체
-    
+    const navigate = useNavigate()
+    // path variable 가져옴
+    const { id } = useParams()
+    const [problemData, setProblemData] = useState<ProblemDataInterface>({
+        title: '',
+        difficulty: 0,
+        tags: [''],
+        content: '',
+        inputDescription: '',
+        outputDescription: '',
+        inputEx: '',
+        outputEx: '',
+        limits: {
+            time: '',
+            memory: '',
+            etcLimit: ''
+        },
+        status: ''
+    });
+
+    useEffect(() => {
+        const temp = Number(id)
+        getProblemDetail(temp)
+            .then((data) => setProblemData(data))
+            .catch((err) => console.log(err))
+    }, [id])
+
 
     return (
         <GradientBackground>
@@ -157,62 +203,89 @@ const ProblemDetail = () => {
             <Body>
                 <Container>
                     <ProblemCard>
-                        <ProblemTitle>{problemDummy.title}</ProblemTitle>
+                        <ProblemTitle>{problemData.title}</ProblemTitle>
 
                         <MetaInfo>
                             <MetaItem>
                                 <DifficultyBadge>
-                                    난이도: {problemDummy.difficulty}
+                                    난이도: {problemData.difficulty}
                                 </DifficultyBadge>
                             </MetaItem>
                             <MetaItem>
                                 <ConstraintBadge>
-                                    {problemDummy.limits.time}초
+                                    {problemData.limits.time}초
                                 </ConstraintBadge>
                             </MetaItem>
                             <MetaItem>
                                 <ConstraintBadge>
-                                    {problemDummy.limits.memory} MB
+                                    {problemData.limits.memory} MB
                                 </ConstraintBadge>
                             </MetaItem>
                         </MetaInfo>
                         <ActionButtons>
-                            <GradientButton className="primary">제출하기</GradientButton>
+                            <GradientButton className="primary" onClick={() => navigate(`/problems/submit/${id}`)}>제출하기</GradientButton>
                         </ActionButtons>
 
                         <SectionTitle>문제</SectionTitle>
                         <SectionContent>
                             <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                                {problemDummy.content}
+                                {problemData.content}
                             </ReactMarkdown>
                         </SectionContent>
                         {
-                            (problemDummy.limits.etcLimit != null && problemDummy.limits.etcLimit !== "") &&
+                            (problemData.limits.etcLimit != null && problemData.limits.etcLimit !== "") &&
                             <div>
                                 <SectionTitle>기타 제한</SectionTitle>
                                 
                                 <SectionContent>
                                     <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
-                                        {problemDummy.limits.etcLimit}
+                                        {problemData.limits.etcLimit}
                                     </ReactMarkdown>
                                 </SectionContent>
                             </div>
                             
                         }
+                        <SectionTitle>입력</SectionTitle>
+                        <SectionContent>
+                            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                                {problemData.inputDescription}
+                            </ReactMarkdown>
+                        </SectionContent>
+
+                        <SectionTitle>출력</SectionTitle>
+                        <SectionContent>
+                            <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                                {problemData.outputDescription}
+                            </ReactMarkdown>
+                        </SectionContent>
+
+                        {
+                            (problemData.limits.etcLimit) && 
+                            <div>
+                                <SectionTitle>기타 제한</SectionTitle>
+                                <SectionContent>
+                                    <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
+                                        {problemData.limits.etcLimit}
+                                    </ReactMarkdown>
+                                </SectionContent>
+                            </div>
+                        }
                         
 
                         <SectionTitle>입출력 예제</SectionTitle>
                         <div>예시 입력 1</div>
-                        <CodeBlock>{problemDummy.inputEx}</CodeBlock>
+                        <CodeBlock>{problemData.inputEx}</CodeBlock>
 
                         <div>예시 출력 1</div>
-                        <CodeBlock>{problemDummy.outputEx}</CodeBlock>
+                        <CodeBlock>{problemData.outputEx}</CodeBlock>
 
                         <SectionTitle>문제 분류</SectionTitle>
                         <SectionContent>
                             {
-                                problemDummy.tags.map(each => {
-                                    return <CategoryBadge>{each}</CategoryBadge>
+                                problemData.tags.map(each => {
+                                    return <CategoryBadge onClick={() => navigate(`/problems?tags=${encodeURIComponent(each)}`)}>
+                                        {each}
+                                    </CategoryBadge>
                                 })
                             }
                         </SectionContent>

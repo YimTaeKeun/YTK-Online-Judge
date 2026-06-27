@@ -2,8 +2,11 @@ import styled from "styled-components"
 import { GradientBackground } from "../styles/GradientBackgrond"
 import Header from "../components/Header"
 import { animation } from "../styles/components"
-import problemData from "../dummys/problem_list_data.json";
+// import problemData from "../dummys/problem_list_data.json";
 import PaginationComponent from "../components/PaginationComponent";
+import { getProblemList } from "../apis/Apis";
+import { useEffect, useState } from "react";
+import { data, useNavigate, useSearchParams } from "react-router-dom";
 
 const Body = styled.div`
     flex: 1;
@@ -114,13 +117,18 @@ const FiltersBox = styled.div`
 
 `
 
-const Button = styled.button`
+const Button = styled.button<{state: boolean}>`
     border-radius: 20px;
     border: 1px solid black;
     cursor: pointer;
     min-height: 40px;
     min-width: 60px;
-    background-color: transparent;
+    background-color: ${
+        (props) => {
+            if(props.state == false) return 'transparent'
+            else return 'orange'
+        }
+    };
     box-shadow: 0 8px 24px rgba(88, 64, 38, 0.12);
 
     &:hover{
@@ -129,35 +137,204 @@ const Button = styled.button`
     }
 `
 
+interface ProblemDataInterface{
+    problemNumber: number
+    title: string
+    difficulty: number
+    status: string
+    createdAt: string
+    updatedAt: string
+    tags: string[]
+}
+
+interface ProblemFilterInterface{
+    tags: string[] // 필터링 태그들
+    searchTerm: string | null // 검색 문자열
+    ascSortFields: string[]// 오름차순 정렬 필터 리스트
+    descSortFields: string[]// 내림차순 정렬 필터 리스트
+}
+
+interface FilterBtnState{
+    PNumU: boolean // 문제 번호 오름차순
+    PNumD: boolean // 문제 번호 내림차순
+    DU: boolean // 난이도 오름차순
+    DD: boolean // 난이도 내림차순
+    PNameU: boolean // 문제 이름 오름차순
+    PNameD: boolean // 문제 이름 내림차순
+}
+
 
 
 const ProblemListScreen = () => {
+    // 문제 리스트 데이터
+    const [problemData, setProblemData] = useState<ProblemDataInterface[]>([])
+
+    const [searchTerm, setSearchTerm] = useState('')
+
+    // 버튼 상태
+    const [buttonState, setButtonState] = useState<FilterBtnState>({PNumU: false, PNumD: false, DU: false, DD: false, PNameD: false, PNameU: false})
+
+    // 필터
+    const [filter, setFilter] = useState<ProblemFilterInterface>({tags:[], searchTerm:null, ascSortFields:[], descSortFields:[]});
+
+    // 네비게이터
+    const navigate = useNavigate()
+    // 파라미터 훅
+    const [searchParams] = useSearchParams()
+    const tagsRaw = searchParams.get('tags')
+    const tagsList = (tagsRaw) ? tagsRaw.split(',') : []
+
+    const ascRaw = searchParams.get('asc')
+    const ascList = (ascRaw) ? ascRaw.split(',') : []
+
+    const descRaw = searchParams.get('desc')
+    const descList = (descRaw) ? descRaw.split(',') : []
+
+
+    // 문제 총 페이지
+    const [totalPage, setTotalPage] = useState<number>(1);
+
+    // 현재 페이지
+    const page = searchParams.get("page") || "1"
+    const problemName = searchParams.get("problemName")
+
+    // url을 제작합니다.
+    const buildSearchUrl = (page: string = '1', finalAsc: string[] = [], finalDesc: string[] = []) => {
+        // let asc = [...ascList]
+        // let desc = [...descList]
+        // if(addAsc != null) asc = [...asc, addAsc]
+        // if(addDesc != null) desc = [...desc, addDesc]
+
+        const params = new URLSearchParams()
+        params.set('page', page)
+        if (searchTerm.trim()) params.set('problemName', searchTerm.trim())
+        if (finalAsc.length > 0) params.set('asc', finalAsc.join(','))
+        if (finalDesc.length > 0) params.set('desc', finalDesc.join(','))
+        if (filter.tags.length > 0) params.set('tags', filter.tags.join(','))
+        return `/problems?${params.toString()}`
+    }
+
+    const fetchProblemListData = () => {
+        // param: page, problemName, asc, desc, tags
+
+        const tags = searchParams.get("tags")
+        const asc = searchParams.get("asc")
+        const desc = searchParams.get("desc")
+
+        console.log(`asc: ${asc}, desc: ${desc}`)
+
+        getProblemList(parseInt(page), problemName, tags, asc, desc)
+            .then((data) => setProblemData(data.content))
+            .catch((err) => console.log(err))
+    }
+
+    const initButtonState = () => {
+        setButtonState({PNumU: false, PNumD: false, DU: false, DD: false, PNameD: false, PNameU: false})
+    }
+
+    const updateButtonState = () => {
+        const mapper = {
+            "problemName": "PName",
+            "difficulty": "D",
+            "problemNumber": "PNum"
+        }
+        const asc = searchParams.get("asc")?.split(',')
+        const desc = searchParams.get("desc")?.split(',')
+        asc?.map((each) => {
+            // typeof mapper: mapper의 타입을 역추적
+            // keyof: mapper의 problemName, difficulty, problemNumber만 쏙 빼냄
+            // 즉 each as keyof typeof mapper는 "problemName" | "difficulty" | "problemNumber" 중 하나라고 선언하는 꼴
+            const toKey = mapper[each as keyof typeof mapper] + 'U' // 오름차순 postfix
+            setButtonState({...buttonState, [toKey]: true})
+        })
+        desc?.map((each) => {
+            const toKey = mapper[each as keyof typeof mapper] + 'D' // 내림차순 postfix
+            setButtonState({...buttonState, [toKey]: true})
+        })
+    }
+
+    const updateFilterState = () => {
+        setFilter({
+            tags: tagsList,
+            ascSortFields: ascList,
+            descSortFields: descList,
+            searchTerm: searchParams.get('problemName')
+        })
+    }
+
+    useEffect(() => {
+        console.log('들어옴')
+        // 버튼 상태를 바꿉니다.
+        updateButtonState()
+        // 문제 정보를 가져옵니다.
+        fetchProblemListData()
+        // 필터 상태 정보를 변경합니다.
+        updateFilterState()
+    }, [searchParams])
+
+    const handleBtnClk = (buttonName: string, strategy: 'asc' | 'desc', nextState: boolean) => {
+        if(nextState){
+            if(strategy == 'asc'){
+                const temp = [...ascList, buttonName]
+                setFilter({
+                    tags: filter.tags,
+                    ascSortFields: temp,
+                    descSortFields: filter.descSortFields,
+                    searchTerm: filter.searchTerm
+                })
+                // const ascL = [...ascList, ]
+                navigate(buildSearchUrl('1', temp, filter.descSortFields))
+            }
+            else {
+                const temp = [...filter.descSortFields, buttonName]
+                setFilter({
+                    tags: filter.tags,
+                    ascSortFields: filter.ascSortFields,
+                    descSortFields: temp,
+                    searchTerm: filter.searchTerm
+                })
+                navigate(buildSearchUrl('1', filter.ascSortFields, temp))
+            }
+        }
+        else{
+            if(strategy == 'asc'){
+                const temp = ascList.filter((each) => each != buttonName)
+                setFilter({
+                    tags: filter.tags,
+                    ascSortFields: temp,
+                    descSortFields: filter.descSortFields,
+                    searchTerm: filter.searchTerm
+                })
+                navigate(buildSearchUrl('1', temp, filter.descSortFields))
+            }
+            else {
+                const temp = descList.filter((each) => each != buttonName)
+                setFilter({
+                    tags: filter.tags,
+                    ascSortFields: filter.ascSortFields,
+                    descSortFields: temp,
+                    searchTerm: filter.searchTerm
+                })
+                navigate(buildSearchUrl('1', filter.ascSortFields, temp))
+            }
+        }
+
+        
+    }
+
+
     return <GradientBackground>
         <Header/>
         <Body>
             <Container>
                 <BoxContainer>
                     <FiltersBox>
-                        
-                        <Button>
-                            문제 번호 ↑
-                        </Button>
-                        <Button>
-                            문제 번호 ↓
-                        </Button>
-                        <Button>
-                            난이도 ↑
-                        </Button>
-                        <Button>
-                            난이도 ↓
-                        </Button>
-                        <Button>
-                            문제명 ↑
-                        </Button>
-                        <Button>
-                            문제명 ↓
-                        </Button>
-                        
+                        <Button state={buttonState.PNumU} onClick={() => handleBtnClk('problemNumber', 'asc', !buttonState.PNumU)}>문제 번호 ↑</Button>
+                        <Button state={buttonState.PNumD} onClick={() => handleBtnClk('problemNumber', 'desc', !buttonState.PNumD)}>문제 번호 ↓</Button>
+                        <Button state={buttonState.DU} onClick={() => handleBtnClk('difficulty', 'asc', !buttonState.DU)}>난이도 ↑</Button>
+                        <Button state={buttonState.DD} onClick={() => handleBtnClk('difficulty', 'desc', !buttonState.DD)}>난이도 ↓</Button>
+                        <Button state={buttonState.PNameU} onClick={() => handleBtnClk('problemName', 'asc', !buttonState.PNameU)}>문제명 ↑</Button>
+                        <Button state={buttonState.PNameD} onClick={() => handleBtnClk('problemName', 'desc', !buttonState.PNameD)}>문제명 ↓</Button>
                     </FiltersBox>
                 </BoxContainer>
             </Container>
@@ -166,16 +343,16 @@ const ProblemListScreen = () => {
                     <StyledTable>
                         <TableHead>
                             <tr>
-                            <th>문제 번호</th>
-                            <th>문제 제목</th>
-                            <th>난이도 정보</th>
+                                <th>문제 번호</th>
+                                <th>문제 제목</th>
+                                <th>난이도 정보</th>
                             </tr>
                         </TableHead>
                         <TableBody>
                             {
                                 problemData.map((each) => {
-                                    return <TableItem difficulty={each.difficulty}>
-                                    <td>{each.id}</td>
+                                    return <TableItem difficulty={each.difficulty} onClick={() => navigate(`/problems/${each.problemNumber}`)}>
+                                    <td>{each.problemNumber}</td>
                                     <td>{each.title}</td>
                                     <td>{each.difficulty}</td>
                                 </TableItem>
@@ -187,7 +364,8 @@ const ProblemListScreen = () => {
                 </BoxContainer>
             </Container>
             <PaginationComponent
-            totalPage={10} nowPageNumber={1} handlePageFunc={(targetPage: number) => {
+            totalPage={totalPage} nowPageNumber={parseInt(page)} handlePageFunc={(targetPage: number) => {
+                navigate(buildSearchUrl(targetPage.toString()))
             }}
             ></PaginationComponent>
         </Body>
