@@ -9,6 +9,7 @@ import CodeSubmitStatusScreen from './pages/CodeSubmitStatusScreen'
 import SetHandleScreen from './pages/SetHandleScreen'
 import SocialAuthRedirect from './pages/SocialAuthRedirect'
 import { UserProvider } from './contexts/UserContext'
+import InfoScreen from './pages/InfoScreen'
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path='/' element={<MainScreen />}/>
+          <Route path='/info' element={<InfoScreen />} />
           <Route path='/login' element={<LoginScreen />}/>
           <Route path='/problems' element={<ProblemListScreen/>}/>
           <Route path='/problems/:id' element={<ProblemDetail />} />

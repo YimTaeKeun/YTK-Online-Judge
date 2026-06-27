@@ -97,7 +97,7 @@ const Header = () => {
                 }
             </UserInfoBox>
             <MenuBox>
-                <UqButton>소개</UqButton>
+                <UqButton onClick={() => navigate('/info')}>소개</UqButton>
                 <UqButton onClick={() => navigate('/problems')}>문제</UqButton>
                 <UqButton onClick={() => navigate('/submissions')}>채점 현황</UqButton>
             </MenuBox>

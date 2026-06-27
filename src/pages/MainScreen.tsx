@@ -38,9 +38,23 @@ const ThreeTextContainer = styled.div`
     align-items: center;
 `
 
+const Box = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    border: 1px solid white;
+    border-radius: 15px;
+    padding: 40px 20px;
+    width: 60%;
+    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 10px 2px rgba(0, 0, 0, 0.23);
+
+`
+
 const Text = styled.div`
     font-size: 20px;
     font-weight: 400;
+    color: white;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     font-family: "Dancing Script", cursive;
@@ -53,6 +67,7 @@ const MarginBox = styled.div`
 const MainTitle = styled.p`
     font-size: 60px;
     font-weight: 700;
+    color: white;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-delay: 3s;
@@ -65,14 +80,15 @@ const TransButton = styled.button`
     border-radius: 20px;
     height: 50px;
     width: 60%;
-    border: 1px solid black;
+    border: 1px solid white;
     cursor: pointer;
     font-size: 15px;
     font-weight: 500;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-fill-mode: backwards;
-     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.23);
+    color: white;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.23);
 
     &:hover{
         transform: translateY(-2px);
@@ -87,15 +103,18 @@ const MainScreen = () => {
     return <MainContainer className="MainContainer">
         <Header/>
         <BodyContainer>
-            <ThreeTextContainer>
-                <Text>끝없는 문제</Text>
-                <MarginBox></MarginBox>
-                <Text style={{animationDelay: "1s", animationFillMode: "backwards"}}>끝없는 도전</Text>
-                <MarginBox></MarginBox>
-                <Text style={{animationDelay: "2s", animationFillMode: "backwards"}}>끝없는 성장</Text>
-            </ThreeTextContainer>
-            <MainTitle>ytk Oline Judge</MainTitle>
-            <TransButton style={{animationDelay: "4s"}} onClick={() => navigate('/problems')}>문제 풀러 가기</TransButton>
+            <Box>
+                <ThreeTextContainer>
+                    <Text>끝없는 문제</Text>
+                    <MarginBox></MarginBox>
+                    <Text style={{animationDelay: "1s", animationFillMode: "backwards"}}>끝없는 도전</Text>
+                    <MarginBox></MarginBox>
+                    <Text style={{animationDelay: "2s", animationFillMode: "backwards"}}>끝없는 성장</Text>
+                </ThreeTextContainer>
+                <MainTitle>ytk Oline Judge</MainTitle>
+                <TransButton style={{animationDelay: "4s"}} onClick={() => navigate('/problems')}>문제 풀러 가기</TransButton>
+            </Box>
+            
         </BodyContainer>
     </MainContainer>
 }
