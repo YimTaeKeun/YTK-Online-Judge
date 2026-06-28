@@ -2,6 +2,10 @@ import Header from "../components/Header"
 import { GradientBackground } from "../styles/GradientBackgrond"
 import styled from "styled-components"
 import { animation } from "../styles/components"
+import { useUser } from "../contexts/UserContext"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { checkHandleAvailable, setUserHandle } from "../apis/Apis"
 
 const Body = styled.div`
     display: flex;
@@ -109,6 +113,56 @@ const SetButton = styled.button`
 `
 
 const SetHandleScreen = () => {
+    const [handle, setHandle] = useState("");
+    const [isHandleChecked, setIsHandleChecked] = useState(false);
+    const navigate = useNavigate();
+    const {setHasHandle, setUserName, setIsLoggedIn} = useUser();
+
+    const checkHandle = () => {
+        if (!handle.trim()) {
+            alert("닉네임을 입력해주세요.");
+            return;
+        }
+
+        checkHandleAvailable(handle)
+            .then((response) => {
+                if(response.data === "TRUE") {
+                    alert(`닉네임 "${handle}"(은)는 사용 가능합니다!`)
+                    setIsHandleChecked(true);
+                } else {
+                    alert(`닉네임 "${handle}"(은)는 이미 사용 중입니다. 다른 닉네임을 입력해주세요.`)
+                    setIsHandleChecked(false);
+                }
+            })
+    }
+
+    const submitHandle = () => {
+        if (!isHandleChecked) {
+            alert("닉네임 중복 확인을 먼저 해주세요.")
+            return;
+        }
+
+        if(handle.trim() === "") {
+            alert("닉네임은 공백일 수 없습니다.")
+            return;
+        }
+
+        setUserHandle(handle)
+        .then((response) => {
+            alert("닉네임이 성공적으로 설정되었습니다!")
+            setUserHandle(response.data.handle)
+            setHasHandle(true)
+            setUserName(response.data.handle)
+            setIsLoggedIn(true)
+        })
+        .catch((err) => {
+            console.error("닉네임 설정 실패:", err.response?.data || err.message)
+            alert("닉네임 설정에 실패했습니다. 다시 시도해주세요.")
+        })
+        .finally(() => {
+            navigate("/")
+        })
+    }
     return <GradientBackground>
         <Header />
         <Body>
@@ -121,10 +175,14 @@ const SetHandleScreen = () => {
                 </SubTitle>
                 <Divider/>
                 <InputContainer>
-                    <HandleInput placeholder="닉네임 입력"/>
-                    <CheckButton>중복 확인</CheckButton>
+                    <HandleInput
+                    type="text" 
+                    value={handle}
+                    onChange={(e) => setHandle(e.target.value)} 
+                    placeholder="닉네임 입력"/>
+                    <CheckButton onClick={checkHandle}>중복 확인</CheckButton>
                 </InputContainer>
-                <SetButton>설정하기</SetButton>
+                <SetButton onClick={submitHandle}>설정하기</SetButton>
             </BoxContainer>
         </Body>
     </GradientBackground>
