@@ -15,6 +15,11 @@ const Box = styled.div`
     box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 10px 2px rgba(0, 0, 0, 0.23);
     animation-name: ${animation.slideUp};
     animation-duration: 0.5s;
+
+        
+    @media (max-width: 655px) {
+        width: 100%;
+    }
 `
 
 const Body = styled.div`

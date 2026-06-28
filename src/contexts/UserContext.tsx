@@ -59,7 +59,6 @@ export const UserProvider = ({children}: {children: React.ReactNode}) => {
 
         getUserInfo()
           .then((response) => {
-            console.log("유저 정보 받아옴:", response)
             if(response.data.hasHandle == false) {
               setIsLoggedIn(true);
             } else {

@@ -49,6 +49,11 @@ const Box = styled.div`
     width: 60%;
     box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 10px 2px rgba(0, 0, 0, 0.23);
 
+    
+    @media (max-width: 800px) {
+        width: 100%;
+    }
+
 `
 
 const Text = styled.div`
@@ -65,6 +70,7 @@ const MarginBox = styled.div`
 `
 
 const MainTitle = styled.p`
+    text-align: center;
     font-size: 60px;
     font-weight: 700;
     color: white;

@@ -107,12 +107,13 @@ const TableItem = styled.tr<{ difficulty: number}>`
 
 const FiltersBox = styled.div`
     width: 100%;
-    height: 60px;
+    min-height: 60px;
     /* background-color: gray; */
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 1rem;
+    flex-wrap: wrap;
 
 
 `
@@ -221,10 +222,13 @@ const ProblemListScreen = () => {
         const asc = searchParams.get("asc")
         const desc = searchParams.get("desc")
 
-        console.log(`asc: ${asc}, desc: ${desc}`)
-
         getProblemList(parseInt(page), problemName, tags, asc, desc)
-            .then((data) => setProblemData(data.content))
+            .then(
+                (data) => {
+                    setTotalPage(data.page.totalPages)
+                    setProblemData(data.content)
+                }
+            )
             .catch((err) => console.log(err))
     }
 
@@ -263,7 +267,6 @@ const ProblemListScreen = () => {
     }
 
     useEffect(() => {
-        console.log('들어옴')
         // 버튼 상태를 바꿉니다.
         updateButtonState()
         // 문제 정보를 가져옵니다.

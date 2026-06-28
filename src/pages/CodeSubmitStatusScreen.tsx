@@ -128,6 +128,11 @@ const StatusTable = styled.table`
     min-width: 720px;
     border-collapse: collapse;
 
+    /* @media (max-width: 800px) {
+        min-width: 50px;
+        max-width: 360px;
+    } */
+
     thead{
         background-color: #f2aa6a;
         color: black;
@@ -145,20 +150,12 @@ const StatusTable = styled.table`
         }
     }
 
-    th, td {
+    th{
         padding: 12px 10px;
         text-align: center;
         align-items: center;
-        /* white-space: nowrap; */
+        white-space: nowrap;
     }
-    /* tr{
-        border-bottom: 1px solid black;
-        transition: all 0.25s ease-in-out;
-
-        &:hover{
-            background-color: #f8e3c8;
-        }
-    } */
 `
 
 
@@ -167,6 +164,10 @@ const TableItem = styled.td`
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 70px;
+    padding: 8px 4px;
+    text-align: center;
+    align-items: center;
+    white-space: nowrap;
 
     @media (max-width: 768px) {
         max-width: 140px;
@@ -268,8 +269,8 @@ const CodeSubmitStatusScreen = () => {
                         <thead>
                             <tr>
                                 <th>제출 번호</th>
-                                <th  style={{maxWidth: "40px"}}>문제 번호</th>
-                                <th>문제 제목</th>
+                                <th style={{padding: '5px 4px'}}>문제 번호</th>
+                                <th style={{minWidth: "120px"}}>문제 제목</th>
                                 <th>제출자</th>
                                 <th>결과</th>
                                 <th>언어</th>
