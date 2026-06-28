@@ -73,6 +73,11 @@ const DifficultyBadge = styled(BadgeBase)`
     color: #155724;
 `
 
+const StatusBadge = styled(BadgeBase)<{status: string}>`
+    background-color: ${props => props.status === 'PENDING' ? '#EF4444' : '#10B981'};
+    color: ${props => props.status === 'PENDING' ? 'white' : '#155724'};
+`
+
 const CategoryBadge = styled(BadgeBase)`
     margin-right: 12px;
     margin-bottom: 8px;
@@ -228,6 +233,11 @@ const ProblemDetail = () => {
                                 <ConstraintBadge>
                                     {problemData.limits.memory} MB
                                 </ConstraintBadge>
+                            </MetaItem>
+                            <MetaItem>
+                                <StatusBadge status={problemData.status}>
+                                    {(problemData.status === "PENDING" ? "검수 중" : "검수 완료")}
+                                </StatusBadge>
                             </MetaItem>
                         </MetaInfo>
                         <ActionButtons>
