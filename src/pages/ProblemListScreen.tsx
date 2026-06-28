@@ -293,6 +293,7 @@ const ProblemListScreen = () => {
     }
 
     const updateFilterState = () => {
+        if(problemName) setSearchTerm(problemName)
         setFilter({
             tags: tagsList,
             ascSortFields: ascList,
@@ -384,14 +385,14 @@ const ProblemListScreen = () => {
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             onKeyDown={(e) => {
-                                if (searchTerm !== "" && e.key === 'Enter') {
+                                if (e.key === 'Enter') {
                                     navigate(buildSearchUrl())
                                 }
                             }}
                             />
                             <SearchButton
                             onClick={() => {
-                                if(searchTerm.trim() != "") navigate(buildSearchUrl())
+                                navigate(buildSearchUrl())
                             }}
                             >검색</SearchButton>
                         </SearchBox>
@@ -410,7 +411,10 @@ const ProblemListScreen = () => {
                         <div style={{ padding: '40px', textAlign: 'center', color: '#4b3b2c', fontSize: '16px' }}>로딩 중...</div>
                     ) : error ? (
                         <div style={{ padding: '40px', textAlign: 'center', color: '#d9534f', fontSize: '16px' }}>오류 발생: {error.message}</div>
-                    ) : (
+                    ) : (problemData.length == 0) ? (
+                        <div style={{ padding: '40px', textAlign: 'center', color: '#4b3b2c', fontSize: '16px' }}>문제 정보가 없습니다.</div>
+                    )
+                    : (
                         <StyledTable>
                             <TableHead>
                                 <tr>
