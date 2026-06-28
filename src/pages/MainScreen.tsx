@@ -2,26 +2,7 @@ import styled from "styled-components"
 import Header from "../components/Header"
 import { animation } from "../styles/components"
 import { useNavigate } from "react-router-dom"
-
-
-const MainContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    width: 100%;
-    background-image: linear-gradient(to right, #DA4453 0%, #c96c1f 50%, #c42096 100%);
-    background-size: 400% 400%;
-    background-attachment: fixed;
-    /* background-image: linear-gradient(to right, #DA4453 0%, #89216B 100%); */
-    animation-name: ${animation.gradient};
-    animation-duration: 15s;
-    /* 무한 반복 */
-    animation-iteration-count: infinite;
-    /* 끝나면 반대로 */
-    animation-direction: alternate;
-
-    /* padding-bottom: 20%; */
-`
+import { GradientBackground } from "../styles/GradientBackgrond"
 
 const BodyContainer = styled.div`
     display: flex;
@@ -106,7 +87,7 @@ const MainScreen = () => {
 
     const navigate = useNavigate()
 
-    return <MainContainer className="MainContainer">
+    return <GradientBackground className="MainContainer">
         <Header/>
         <BodyContainer>
             <Box>
@@ -122,7 +103,7 @@ const MainScreen = () => {
             </Box>
             
         </BodyContainer>
-    </MainContainer>
+    </GradientBackground>
 }
 
 export default MainScreen

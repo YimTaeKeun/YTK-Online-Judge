@@ -24,3 +24,12 @@ dist-ssr
 *.sw?
 
 .env*
+
+# 네이버 설정파일
+/public/naver*
+
+# 엔진엑스 설정파일
+nginx.conf
+
+# 도커 빌드 파일
+Dockerfile
