@@ -114,8 +114,9 @@ const FiltersBox = styled.div`
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
-
-
+    background: linear-gradient(135deg, #faf8f3 0%, #f5f0e6 100%);
+    border: 1px solid #e9dccf;
+    border-radius: 12px;
 `
 
 const Button = styled.button<{state: boolean}>`
@@ -149,6 +150,9 @@ const SearchInput = styled.input`
     width: 100%;
     min-height: 40px;
     border-radius: 10px;
+
+    outline-color: #686663;
+    border: 1px solid black;
 
     &::placeholder{
         color: #cfcece;
