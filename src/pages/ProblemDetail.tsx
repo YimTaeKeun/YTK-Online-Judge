@@ -9,6 +9,7 @@ import { animation } from "../styles/components"
 import { useEffect , useState } from "react"
 import { getProblemDetail } from "../apis/Apis"
 import { useNavigate, useParams } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 
 const Body = styled.div`
 /* 플렉스 아이템이 부모 요소의 남은 공간을 자신의 비율 만큼 채우도록 만듦 */
@@ -189,12 +190,19 @@ const ProblemDetail = () => {
         status: ''
     });
 
+    
+
+    const {data} = useQuery({
+        queryKey: ['problemDetail', id],
+        queryFn: () => getProblemDetail(Number(id)),
+        staleTime: 300000 // 5분
+    })
+
     useEffect(() => {
-        const temp = Number(id)
-        getProblemDetail(temp)
-            .then((data) => setProblemData(data))
-            .catch((err) => console.log(err))
-    }, [id])
+        if(data){
+            setProblemData(data)
+        }
+    }, [data])
 
 
     return (

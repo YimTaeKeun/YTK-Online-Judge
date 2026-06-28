@@ -7,6 +7,7 @@ import PaginationComponent from "../components/PaginationComponent";
 import { getProblemList } from "../apis/Apis";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 const Body = styled.div`
     flex: 1;
@@ -205,7 +206,9 @@ interface FilterBtnState{
 
 
 
+
 const ProblemListScreen = () => {
+    
     // 문제 리스트 데이터
     const [problemData, setProblemData] = useState<ProblemDataInterface[]>([])
 
@@ -254,22 +257,19 @@ const ProblemListScreen = () => {
         return `/problems?${params.toString()}`
     }
 
-    const fetchProblemListData = () => {
-        // param: page, problemName, asc, desc, tags
+    const { data, isLoading, error } = useQuery({
+        queryKey: ['problemList', page, problemName, tagsRaw, ascRaw, descRaw],
+        queryFn: () => getProblemList(parseInt(page), problemName, tagsRaw, ascRaw, descRaw),
+        staleTime: 300000 // 5분
+    });
 
-        const tags = searchParams.get("tags")
-        const asc = searchParams.get("asc")
-        const desc = searchParams.get("desc")
-
-        getProblemList(parseInt(page), problemName, tags, asc, desc)
-            .then(
-                (data) => {
-                    setTotalPage(data.page.totalPages)
-                    setProblemData(data.content)
-                }
-            )
-            .catch((err) => console.log(err))
-    }
+    // useEffect에서 data 변경 감지
+    useEffect(() => {
+        if (data) {
+            setTotalPage(data.page.totalPages)
+            setProblemData(data.content)
+        }
+    }, [data])
 
     const updateButtonState = () => {
         const mapper = {
@@ -304,8 +304,6 @@ const ProblemListScreen = () => {
     useEffect(() => {
         // 버튼 상태를 바꿉니다.
         updateButtonState()
-        // 문제 정보를 가져옵니다.
-        fetchProblemListData()
         // 필터 상태 정보를 변경합니다.
         updateFilterState()
     }, [searchParams])
@@ -408,27 +406,33 @@ const ProblemListScreen = () => {
             </Container>
             <Container>
                 <BoxContainer>
-                    <StyledTable>
-                        <TableHead>
-                            <tr>
-                                <th>문제 번호</th>
-                                <th>문제 제목</th>
-                                <th>난이도 정보</th>
-                            </tr>
-                        </TableHead>
-                        <TableBody>
-                            {
-                                problemData.map((each) => {
-                                    return <TableItem difficulty={each.difficulty} onClick={() => navigate(`/problems/${each.problemNumber}`)}>
-                                    <td>{each.problemNumber}</td>
-                                    <td>{each.title}</td>
-                                    <td>{each.difficulty}</td>
-                                </TableItem>
-                                })
-                            }
-                            
-                        </TableBody>
-                    </StyledTable>
+                    {isLoading ? (
+                        <div style={{ padding: '40px', textAlign: 'center', color: '#4b3b2c', fontSize: '16px' }}>로딩 중...</div>
+                    ) : error ? (
+                        <div style={{ padding: '40px', textAlign: 'center', color: '#d9534f', fontSize: '16px' }}>오류 발생: {error.message}</div>
+                    ) : (
+                        <StyledTable>
+                            <TableHead>
+                                <tr>
+                                    <th>문제 번호</th>
+                                    <th>문제 제목</th>
+                                    <th>난이도 정보</th>
+                                </tr>
+                            </TableHead>
+                            <TableBody>
+                                {
+                                    problemData.map((each) => {
+                                        return <TableItem difficulty={each.difficulty} onClick={() => navigate(`/problems/${each.problemNumber}`)}>
+                                        <td>{each.problemNumber}</td>
+                                        <td>{each.title}</td>
+                                        <td>{each.difficulty}</td>
+                                    </TableItem>
+                                    })
+                                }
+                                
+                            </TableBody>
+                        </StyledTable>
+                    )}
                 </BoxContainer>
             </Container>
             <PaginationComponent

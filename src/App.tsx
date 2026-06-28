@@ -10,26 +10,32 @@ import SetHandleScreen from './pages/SetHandleScreen'
 import SocialAuthRedirect from './pages/SocialAuthRedirect'
 import { UserProvider } from './contexts/UserContext'
 import InfoScreen from './pages/InfoScreen'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+const queryClient = new QueryClient()
 
 function App() {
 
   return (
-    // 유저 프로바이더로 감싸서 정보 전달
-    <UserProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path='/' element={<MainScreen />}/>
-          <Route path='/info' element={<InfoScreen />} />
-          <Route path='/login' element={<LoginScreen />}/>
-          <Route path='/problems' element={<ProblemListScreen/>}/>
-          <Route path='/problems/:id' element={<ProblemDetail />} />
-          <Route path='/problems/submit/:id' element={<CodeSubmitScreen />}/>
-          <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>
-          <Route path='/set-handle' element={<SetHandleScreen />} />
-          <Route path='/oauth/callback' element={<SocialAuthRedirect />} />
-        </Routes>
-      </BrowserRouter>
-    </UserProvider>
+    <QueryClientProvider client={queryClient}>
+      {/* // 유저 프로바이더로 감싸서 정보 전달 */}
+      <UserProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path='/' element={<MainScreen />}/>
+            <Route path='/info' element={<InfoScreen />} />
+            <Route path='/login' element={<LoginScreen />}/>
+            <Route path='/problems' element={<ProblemListScreen/>}/>
+            <Route path='/problems/:id' element={<ProblemDetail />} />
+            <Route path='/problems/submit/:id' element={<CodeSubmitScreen />}/>
+            <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>
+            <Route path='/set-handle' element={<SetHandleScreen />} />
+            <Route path='/oauth/callback' element={<SocialAuthRedirect />} />
+          </Routes>
+        </BrowserRouter>
+      </UserProvider>
+    </QueryClientProvider>
+    
   )
 }
 
