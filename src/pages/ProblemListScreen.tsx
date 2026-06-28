@@ -6,7 +6,7 @@ import { animation } from "../styles/components"
 import PaginationComponent from "../components/PaginationComponent";
 import { getProblemList } from "../apis/Apis";
 import { useEffect, useState } from "react";
-import { data, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const Body = styled.div`
     flex: 1;
@@ -108,7 +108,7 @@ const TableItem = styled.tr<{ difficulty: number}>`
 const FiltersBox = styled.div`
     width: 100%;
     min-height: 60px;
-    /* background-color: gray; */
+    padding: 10px 20px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -135,6 +135,37 @@ const Button = styled.button<{state: boolean}>`
     &:hover{
 
         transform: translateY(1px);
+    }
+`
+
+const SearchBox = styled.div`
+    gap: 1rem;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 9fr 1fr;
+`
+
+const SearchInput = styled.input`
+    width: 100%;
+    min-height: 40px;
+    border-radius: 10px;
+
+    &::placeholder{
+        color: #cfcece;
+    }
+`
+// 검색 버튼
+const SearchButton = styled.button`
+    border-radius: 10px;
+    cursor: pointer;
+    color: white;
+    border: none;
+    background: linear-gradient(to right, #4f3c3e, #4c3b31);
+    box-shadow: 2px 2px 0px 0px gray;
+
+    &:hover{
+        box-shadow: 3px 3px 0px 0px gray;
+        transform: translateY(-0.5px);
     }
 `
 
@@ -200,7 +231,7 @@ const ProblemListScreen = () => {
     const problemName = searchParams.get("problemName")
 
     // url을 제작합니다.
-    const buildSearchUrl = (page: string = '1', finalAsc: string[] = [], finalDesc: string[] = []) => {
+    const buildSearchUrl = (page: string = '1', finalAsc: string[] = ascList, finalDesc: string[] = descList) => {
         // let asc = [...ascList]
         // let desc = [...descList]
         // if(addAsc != null) asc = [...asc, addAsc]
@@ -230,10 +261,6 @@ const ProblemListScreen = () => {
                 }
             )
             .catch((err) => console.log(err))
-    }
-
-    const initButtonState = () => {
-        setButtonState({PNumU: false, PNumD: false, DU: false, DD: false, PNameD: false, PNameU: false})
     }
 
     const updateButtonState = () => {
@@ -275,7 +302,20 @@ const ProblemListScreen = () => {
         updateFilterState()
     }, [searchParams])
 
+    const changeBtnState = (key: string, nextState: boolean) => {
+        setButtonState({...buttonState, [key]: nextState})
+    }
+
     const handleBtnClk = (buttonName: string, strategy: 'asc' | 'desc', nextState: boolean) => {
+        // mapper를 사용해서 올바른 상태 키 생성
+        const mapper = {
+            "problemName": "PName",
+            "difficulty": "D",
+            "problemNumber": "PNum"
+        }
+        const stateKey = mapper[buttonName as keyof typeof mapper] + (strategy === 'asc' ? 'U' : 'D')
+        changeBtnState(stateKey, nextState)
+
         if(nextState){
             if(strategy == 'asc'){
                 const temp = [...ascList, buttonName]
@@ -332,6 +372,23 @@ const ProblemListScreen = () => {
             <Container>
                 <BoxContainer>
                     <FiltersBox>
+                        <SearchBox>
+                            <SearchInput
+                            placeholder="이곳에 검색할 문제 이름을 입력해주세요..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (searchTerm !== "" && e.key === 'Enter') {
+                                    navigate(buildSearchUrl())
+                                }
+                            }}
+                            />
+                            <SearchButton
+                            onClick={() => {
+                                if(searchTerm.trim() != "") navigate(buildSearchUrl())
+                            }}
+                            >검색</SearchButton>
+                        </SearchBox>
                         <Button state={buttonState.PNumU} onClick={() => handleBtnClk('problemNumber', 'asc', !buttonState.PNumU)}>문제 번호 ↑</Button>
                         <Button state={buttonState.PNumD} onClick={() => handleBtnClk('problemNumber', 'desc', !buttonState.PNumD)}>문제 번호 ↓</Button>
                         <Button state={buttonState.DU} onClick={() => handleBtnClk('difficulty', 'asc', !buttonState.DU)}>난이도 ↑</Button>
