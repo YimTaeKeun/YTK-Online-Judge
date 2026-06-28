@@ -3,6 +3,9 @@ import Header from "../components/Header"
 import kakaoLoginImg from "../assets/kakao_login_button_img.png"
 import naverLoginImg from "../assets/naver_login_button_img.png"
 import { ImgButton, animation } from "../styles/components"
+import { useUser } from "../contexts/UserContext"
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 
 
 const MainContainer = styled.div`
@@ -81,6 +84,13 @@ const navigateToNaverLogin = () => {
 }
 
 const LoginScreen = () => {
+    const { isLoggedIn } = useUser()
+
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        if(isLoggedIn) navigate('/')
+    }, [isLoggedIn])
     
     return <MainContainer>
         <Header />
