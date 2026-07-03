@@ -73,6 +73,12 @@ const DifficultyBadge = styled(BadgeBase)`
     color: #155724;
 `
 
+const ProblemNumberBadge = styled(BadgeBase)`
+    background-color: #c4cdd4;
+    color: #454444;
+    font-size: 15px;
+`
+
 const StatusBadge = styled(BadgeBase)<{status: string}>`
     background-color: ${props => props.status === 'PENDING' ? '#EF4444' : '#10B981'};
     color: ${props => props.status === 'PENDING' ? 'white' : '#155724'};
@@ -216,6 +222,9 @@ const ProblemDetail = () => {
             <Body>
                 <Container>
                     <ProblemCard>
+                        <ProblemNumberBadge>
+                            #{id}
+                        </ProblemNumberBadge>
                         <ProblemTitle>{problemData.title}</ProblemTitle>
 
                         <MetaInfo>
