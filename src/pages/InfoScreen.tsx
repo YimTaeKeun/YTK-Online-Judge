@@ -49,7 +49,7 @@ const InfoScreen = () => {
         <Header />
         <Body>
             <Box>
-                <Text>AI가 생성한 알고리즘 문제들을 풀어보는 코딩 온라인 저지 사이트, YTK Onlin Judge입니다</Text>
+                <Text>AI가 생성한 알고리즘 문제들을 풀어보는 코딩 온라인 저지 사이트, YTK Online Judge입니다</Text>
                 <br></br>
                 <SubText>github: <LinkText href="https://github.com/YimTaeKeun">https://github.com/YimTaeKeun</LinkText></SubText>
                 <SubText>이메일: ytk030305@naver.com</SubText>
