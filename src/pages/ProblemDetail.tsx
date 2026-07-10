@@ -167,6 +167,11 @@ interface Limits{
     etcLimit: string
 }
 
+interface ExampleData{
+    inputEx: string
+    outputEx: string
+}
+
 interface ProblemDataInterface{
     title: string
     difficulty: number
@@ -174,8 +179,7 @@ interface ProblemDataInterface{
     content: string
     inputDescription: string
     outputDescription: string
-    inputEx: string
-    outputEx: string
+    exampleData: ExampleData[]
     limits: Limits
     status: string
 }
@@ -191,8 +195,12 @@ const ProblemDetail = () => {
         content: '',
         inputDescription: '',
         outputDescription: '',
-        inputEx: '',
-        outputEx: '',
+        exampleData: [
+            {
+                inputEx: '',
+                outputEx: ''
+            }
+        ],
         limits: {
             time: '',
             memory: '',
@@ -300,11 +308,16 @@ const ProblemDetail = () => {
                         
 
                         <SectionTitle>입출력 예제</SectionTitle>
-                        <div>예시 입력 1</div>
-                        <CodeBlock>{problemData.inputEx}</CodeBlock>
-
-                        <div>예시 출력 1</div>
-                        <CodeBlock>{problemData.outputEx}</CodeBlock>
+                        {
+                            problemData.exampleData.map((ex, index) => {
+                                return <div key={index}>
+                                    <div>예시 입력 {index + 1}</div>
+                                    <CodeBlock>{ex.inputEx}</CodeBlock>
+                                    <div>예시 출력 {index + 1}</div>
+                                    <CodeBlock>{ex.outputEx}</CodeBlock>
+                                </div>
+                            })
+                        }
 
                         <SectionTitle>문제 분류</SectionTitle>
                         <SectionContent>
