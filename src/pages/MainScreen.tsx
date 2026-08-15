@@ -24,11 +24,11 @@ const Box = styled.div`
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    border: 1px solid white;
+    border: 1px solid gray;
     border-radius: 15px;
     padding: 40px 20px;
     width: 60%;
-    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 10px 2px rgba(0, 0, 0, 0.23);
+    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 5px 2px rgba(0, 0, 0, 0.23);
 
     
     @media (max-width: 800px) {
@@ -40,7 +40,7 @@ const Box = styled.div`
 const Text = styled.div`
     font-size: 20px;
     font-weight: 400;
-    color: white;
+    color: black;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     font-family: "Dancing Script", cursive;
@@ -48,13 +48,16 @@ const Text = styled.div`
 
 const MarginBox = styled.div`
     margin: 30px;
+    @media (max-width: 480px) {
+        margin: 10px;
+    }
 `
 
 const MainTitle = styled.p`
     text-align: center;
     font-size: 60px;
     font-weight: 700;
-    color: white;
+    color: black;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-delay: 3s;
@@ -67,14 +70,14 @@ const TransButton = styled.button`
     border-radius: 20px;
     height: 50px;
     width: 60%;
-    border: 1px solid white;
+    border: 1px solid gray;
     cursor: pointer;
     font-size: 15px;
     font-weight: 500;
     animation-name: ${animation.slideUp};
     animation-duration: 1s;
     animation-fill-mode: backwards;
-    color: white;
+    color: black;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.23);
 
     &:hover{

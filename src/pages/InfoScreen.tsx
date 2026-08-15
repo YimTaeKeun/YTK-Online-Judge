@@ -8,11 +8,11 @@ const Box = styled.div`
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    border: 1px solid white;
+    border: 1px solid gray;
     border-radius: 15px;
     padding: 40px 20px;
     width: 60%;
-    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 10px 2px rgba(0, 0, 0, 0.23);
+    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 5px 2px rgba(0, 0, 0, 0.23);
     animation-name: ${animation.slideUp};
     animation-duration: 0.5s;
 
@@ -33,15 +33,15 @@ const Text = styled.h4`
     margin: 10px;
     font-size: 15px;
     font-weight: 400;
-    color: white;
+    color: gray;
 `
 
 const SubText = styled(Text)`
-    color: #d8d6d6;
+    color: gray;
 `
 
 const LinkText = styled.a`
-    color: #c6cbcf;
+    color: gray;
 `
 
 const InfoScreen = () => {
