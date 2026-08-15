@@ -173,3 +173,13 @@ export const logoutUser = (accessToken: string, refreshToken: string) => {
     const endPoint = `/auth/logout`
     return sendToServer(endPoint, "POST", {accessToken: accessToken, refreshToken: refreshToken}, undefined, true)
 }
+
+/**
+ * 제출 상세정보를 가져옵니다. 토큰 정보를 활용하여 요청을 보냅니다.
+ * @param submitCode 
+ * @returns 
+ */
+export const getSubmitDetail = (submitCode: string) => {
+    const endPoint = `/submissions/detail`
+    return sendToServer(endPoint, "GET", null, {sId: submitCode}, true)
+}

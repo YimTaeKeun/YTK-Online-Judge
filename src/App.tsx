@@ -11,6 +11,7 @@ import SocialAuthRedirect from './pages/SocialAuthRedirect'
 import { UserProvider } from './contexts/UserContext'
 import InfoScreen from './pages/InfoScreen'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import UserCodeDetail from './pages/UserCodeDeatil'
 
 const queryClient = new QueryClient()
 
@@ -29,6 +30,7 @@ function App() {
             <Route path='/problems/:id' element={<ProblemDetail />} />
             <Route path='/problems/submit/:id' element={<CodeSubmitScreen />}/>
             <Route path='/submissions' element={<CodeSubmitStatusScreen />}/>
+            <Route path='/submissions/detail' element={<UserCodeDetail />}/>
             <Route path='/set-handle' element={<SetHandleScreen />} />
             <Route path='/oauth/callback' element={<SocialAuthRedirect />} />
           </Routes>

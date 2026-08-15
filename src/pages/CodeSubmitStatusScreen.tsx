@@ -174,6 +174,11 @@ const TableItem = styled.td`
     }
 `
 
+const TableItemLink = styled(TableItem)`
+    cursor: pointer;
+    text-decoration: underline;
+`
+
 const ProblemLinkText = styled.a`
     color: #8a820c;
     text-decoration: none;
@@ -293,7 +298,7 @@ const CodeSubmitStatusScreen = () => {
                                                 </StatusBadge>
                                                 
                                             </TableItem>
-                                            <TableItem>{each.lang}</TableItem>
+                                            <TableItemLink onClick={() => navigate(`/submissions/detail?sid=${each.submissionId}`)}>{each.lang}</TableItemLink>
                                             <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.createdAt}</TableItem>
                                         </tr>
                                     })
