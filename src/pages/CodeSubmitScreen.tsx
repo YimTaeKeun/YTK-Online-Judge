@@ -7,6 +7,7 @@ import { getProblemDetail } from "../apis/Apis"
 import { useNavigate, useParams } from "react-router-dom"
 import { submitSolution } from '../apis/Apis'
 import { useUser } from "../contexts/UserContext"
+import Editor from "@monaco-editor/react";
 
 // 제출 가능한 언어
 const LANGUAGES = [
@@ -125,30 +126,7 @@ const CodeEditorBox = styled.div`
     width: 100%;
     padding: 1rem;
     border-radius: 10px;
-    background: #3a3939;
-`
-const CodeEditor = styled.textarea`
-    
-    width: 100%;
-    height: 500px;
-    background: #3a3939;
-    color: #e0e0e0;
-    border: none;
-    padding: 0;
-    font-family: 'Monaco', 'Courier New', monospace;
-    font-size: 15px;
-    line-height: 1.6;
-    resize: vertical;
-    min-height: 300px;
-
-    &:focus {
-        outline: none;
-    }
-
-    /* placeholder에 대한 속성 */
-    &::placeholder {
-        color: #666;
-    }
+    background: #1E1E1E;
 `
 
 const GradientButton = styled.button`
@@ -280,7 +258,19 @@ const CodeSubmitScreen = () => {
                         </LangSelect>
                     </LangSelectArea>
                     <CodeEditorBox>
-                        <CodeEditor placeholder="여기에 코드를 입력해주세요." onChange={(e) => setUserCode(e.target.value)}/>
+                        <Editor
+                        height="500px"
+                        language={lang}
+                        theme="vs-dark"
+                        value={userCode}
+                        onChange={(value) => setUserCode(value ?? "")}
+                        options={{
+                            minimap: { enabled: false },
+                            fontSize: 15,
+                            wordWrap: "on",
+                            scrollBeyondLastLine: false,
+                        }}
+                        />
                     </CodeEditorBox>
                     <GradientButton onClick={handleSubmitCode} disabled={isSubmitting}>
                         {(isSubmitting) ? '제출중...' : '제출하기'}

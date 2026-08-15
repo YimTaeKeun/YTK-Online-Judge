@@ -6,7 +6,7 @@ import { useSearchParams } from "react-router-dom"
 import BoxContainer from "../components/atoms/BoxContainer"
 import Header from "../components/Header"
 import styled from "styled-components"
-import CodeEditor from "../components/molecules/CodeEditor"
+import { Editor } from "@monaco-editor/react"
 import MiniTitleText from "../components/atoms/MiniTitleText"
 
 interface CodeInfo{
@@ -206,7 +206,19 @@ const UserCodeDetail = () => {
 
                 <CodeSection>
                     <SectionTitle>제출 코드</SectionTitle>
-                    <CodeEditor readOnly={true} value={codeInfo?.userCode}/>
+                    <Editor
+                        height="500px"
+                        language={codeInfo?.lang ?? "Text"}
+                        theme="vs-dark"
+                        value={codeInfo?.userCode}
+                        options={{
+                            readOnly: true,
+                            minimap: { enabled: false },
+                            fontSize: 15,
+                            wordWrap: "on",
+                            scrollBeyondLastLine: false,
+                        }}
+                        />
                 </CodeSection>
             </DetailCard>
         </Container>
