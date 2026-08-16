@@ -6,26 +6,8 @@ import { ImgButton, animation } from "../styles/components"
 import { useUser } from "../contexts/UserContext"
 import { useEffect } from "react"
 import { useNavigate } from "react-router-dom"
+import { GradientBackground } from "../styles/GradientBackgrond"
 
-
-const MainContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    width: 100%;
-    background-image: linear-gradient(to right, #DA4453 0%, #c96c1f 50%, #c42096 100%);
-    background-size: 400% 400%;
-    background-attachment: fixed;
-    /* background-image: linear-gradient(to right, #DA4453 0%, #89216B 100%); */
-    animation-name: ${animation.gradient};
-    animation-duration: 15s;
-    /* 무한 반복 */
-    animation-iteration-count: infinite;
-    /* 끝나면 반대로 */
-    animation-direction: alternate;
-
-    /* padding-bottom: 20%; */
-`
 const BodyContainer = styled.div`
     height: 100vh;
     width: 100%;
@@ -53,7 +35,7 @@ const LoginContainer = styled.div`
     box-shadow: 0 12px 40px rgba(15, 23, 42, 0.15);
     background-color: white;
     border-radius: 16px;
-    border: 1px solid orange;
+    border: 1px solid #f7f5f2;
     width: 100%;
     max-width: 420px;
     animation: ${animation.slideUp} 0.5s ease-out;
@@ -92,7 +74,7 @@ const LoginScreen = () => {
         if(isLoggedIn) navigate('/')
     }, [isLoggedIn])
     
-    return <MainContainer>
+    return <GradientBackground>
         <Header />
         <BodyContainer>
             <LoginContainer>
@@ -108,7 +90,7 @@ const LoginScreen = () => {
                 />
             </LoginContainer>
         </BodyContainer>
-    </MainContainer>
+    </GradientBackground>
 }
 
 export default LoginScreen

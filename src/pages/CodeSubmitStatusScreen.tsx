@@ -7,6 +7,7 @@ import PaginationComponent from "../components/PaginationComponent"
 import { getSubmissionList } from "../apis/Apis"
 import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
+import { useUser } from "../contexts/UserContext"
 
 // 상태 메시지 변환
 const getStatusText = (status: string) => {
@@ -229,6 +230,7 @@ const CodeSubmitStatusScreen = () => {
     const [searchParams] = useSearchParams()
     const [submissionData, setSubmissionData] = useState<SubmissionDataInterface[] | null>(null);
     const [totalPage, setTotalPage] = useState(1)
+    const {isLoggedIn} = useUser()
 
     const [searchText, setSearchText] = useState('')
     
@@ -298,15 +300,18 @@ const CodeSubmitStatusScreen = () => {
                                                 </StatusBadge>
                                                 
                                             </TableItem>
-                                            <TableItemLink onClick={() => navigate(`/submissions/detail?sid=${each.submissionId}`)}>{each.lang}</TableItemLink>
+                                            <TableItemLink onClick={() => {
+                                                if(!isLoggedIn) alert("로그인 후 이용 가능힙니다.");
+                                                else navigate(`/submissions/detail?sid=${each.submissionId}`)
+                                            }}>{each.lang}</TableItemLink>
                                             <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.createdAt}</TableItem>
                                         </tr>
                                     })
                                 ):
-                                <tr style={{display: "flex", justifyContent: "center", width: "100%"}}>
-                                    <div>
-                                        채점 데이터가 없습니다
-                                    </div>
+                                <tr>
+                                    <td colSpan={7} style={{ textAlign: "center" }}>
+                                        채점 데이터가 없습니다.
+                                    </td>
                                 </tr>
                                 
                             }

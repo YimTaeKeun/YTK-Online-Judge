@@ -1,5 +1,5 @@
 import './App.css'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import MainScreen from './pages/MainScreen'
 import LoginScreen from './pages/LoginScreen'
 import ProblemDetail from './pages/ProblemDetail'
@@ -33,6 +33,7 @@ function App() {
             <Route path='/submissions/detail' element={<UserCodeDetail />}/>
             <Route path='/set-handle' element={<SetHandleScreen />} />
             <Route path='/oauth/callback' element={<SocialAuthRedirect />} />
+            <Route path='*' element={<Navigate to='/' replace />} />
           </Routes>
         </BrowserRouter>
       </UserProvider>
