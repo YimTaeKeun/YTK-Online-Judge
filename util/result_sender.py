@@ -22,6 +22,7 @@ def __processing_message(raw_message: str):
     status = ""
     processed_message = ""
     if raw_message == "ALL_CORRECT": status = "COMPLETE"
+    elif raw_message == "PROCESSING": status = "PROCESSING"
     elif "TLE" in raw_message:
         status = "TIME_LIMIT_EXCEEDED"
         processed_message = "시간 초과"
@@ -37,9 +38,12 @@ def __processing_message(raw_message: str):
         expected = temp.split("<ACTUAL>\n")[0]
         actual = temp.split("<ACTUAL>\n")[1]
         processed_message = f"기대 값({expected})과 실제 값({actual})이 서로 다릅니다."
+    elif "ERROR" in raw_message:
+        status = "WRONG"
+        processed_message = raw_message.split(" ")[1]
     else:
         status = "SERVER_ERROR"
-        processed_message = "서버에서 메시지를 처리하지 못했습니다."
+        processed_message = "서버 오류"
 
     return status, processed_message
 
