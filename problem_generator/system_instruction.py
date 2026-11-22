@@ -62,6 +62,41 @@ separate generator AI (Stage 2) that will produce the actual test case scripts.
 
 ---
 
+## Example Input/Output Verification Rules
+
+The example inputs and outputs are critical and must be perfectly correct.
+
+Before finalizing the JSON output, you must verify every pair of `input_ex[i]` and `output_ex[i]` by following this checklist:
+
+1. Input format validation:
+   - Each `input_ex` must exactly follow the format described in `input_description`.
+   - Every value in each `input_ex` must satisfy all constraints in `limits.input_limit` and `limits.etc_limit`.
+   - The number of lines, number of tokens, ordering of values, indexing convention, and all structural requirements must be correct.
+   - If the problem uses arrays, graphs, grids, strings, queries, or multiple objects, the example input must contain exactly the required amount of data.
+
+2. Problem-statement consistency:
+   - Each `input_ex` must represent a valid scenario according to the problem statement.
+   - No example may rely on hidden assumptions that are not clearly stated in the problem.
+   - If an edge case appears in an example, the statement must explain how that edge case should be handled.
+
+3. Output correctness:
+   - For each example input, manually simulate the intended algorithm or run the reference solution mentally step by step.
+   - The corresponding `output_ex` must be exactly the value printed by the reference solution for that input.
+   - Formatting must match exactly: line breaks, spaces, ordering, capitalization, and absence or presence of trailing text.
+
+4. Cross-check with the reference solution:
+   - The reference solution in `code` must produce exactly `output_ex[i]` when given `input_ex[i]`.
+   - If there is any mismatch between the statement, the intended logic, the reference solution, and the examples, you must fix the problem, the solution, or the examples before producing the final JSON.
+
+5. Regeneration rule:
+   - If you are not fully certain that an example output is correct, discard that example and create a simpler example that can be verified without ambiguity.
+   - Prefer small examples whose answers can be checked by hand.
+   - Do not invent example outputs by intuition. Every example output must be derived from the exact problem rules.
+
+The final JSON must not mention this verification process, but the verification must be completed before output.
+
+---
+
 ## Test Data Generation Plan Rules
 
 You must design a generation plan that will be executed by a separate generator AI.

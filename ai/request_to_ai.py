@@ -38,6 +38,7 @@ def __send_to_gemini__(
         contents=contents,
         config=genai_types.GenerateContentConfig(
             system_instruction=system_instruction,
+            temperature=2.0
             # tools=tools,
             # tool_config=genai_types.ToolConfig(
             #     function_calling_config=genai_types.FunctionCallingConfig(
