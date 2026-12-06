@@ -362,7 +362,6 @@ const MobileCardList = styled.div`
   @media (max-width: 640px) {
     display: flex;
     flex-direction: column;
-    divide-y: 1px solid var(--border-default);
   }
 `;
 
@@ -456,7 +455,6 @@ const ProblemListScreen = () => {
   const [searchParams] = useSearchParams();
 
   const tagsRaw = searchParams.get('tags');
-  const tagsList = tagsRaw ? tagsRaw.split(',').filter(Boolean) : [];
 
   const ascRaw = searchParams.get('asc');
   const ascList = ascRaw ? ascRaw.split(',').filter(Boolean) : [];
