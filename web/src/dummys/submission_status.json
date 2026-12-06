@@ -1,0 +1,110 @@
+{
+    "content": [
+        {
+            "submissionId": "9d8e7e8f-4ad5-4973-8f11-a2b60a9484bc",
+            "problemId": 1057,
+            "lang": "python",
+            "problemTitle": "가장 큰 수 찾기",
+            "userHandle": "몇글자가 제한인지 궁금해서 계속 쳐보고있는데 제한이없나봐요 ㅋㅋ 루삥뽕빵 태근이 바보멍청이똥개말미잘ㅋㅋ",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 25일 09시 09분 44초"
+        },
+        {
+            "submissionId": "d407274a-b8e0-4e76-ad0d-ce92d59226e8",
+            "problemId": 1042,
+            "lang": "python",
+            "problemTitle": "사탕 나눠주기 게임",
+            "userHandle": "코딩변태임태근제자",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 22일 17시 09분 43초"
+        },
+        {
+            "submissionId": "e433b956-6d90-4a6e-9880-7672149f15d3",
+            "problemId": 1038,
+            "lang": "python",
+            "problemTitle": "행복한 숫자 카드 선택",
+            "userHandle": "코딩변태임태근제자",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 22일 17시 04분 48초"
+        },
+        {
+            "submissionId": "a2d7861e-68bb-4e7b-bd31-04f44acdc96c",
+            "problemId": 1034,
+            "lang": "python",
+            "problemTitle": "행복한 숫자 카드 선택",
+            "userHandle": "코딩변태임태근제자",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 22일 16시 51분 05초"
+        },
+        {
+            "submissionId": "52bbb7c0-2ea3-43a4-9749-7692a87089aa",
+            "problemId": 1090,
+            "lang": "python",
+            "problemTitle": "사탕 나누기",
+            "userHandle": "코딩변태임태근제자",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 22일 16시 39분 42초"
+        },
+        {
+            "submissionId": "d1d6a6c9-0ec7-473e-a2f9-eb77620e62c5",
+            "problemId": 1057,
+            "lang": "python",
+            "problemTitle": "가장 큰 수 찾기",
+            "userHandle": "코딩변태임태근제자",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 06월 22일 16시 32분 20초"
+        },
+        {
+            "submissionId": "bb82d3e5-ce26-4b85-9ebc-8bb5e81aa477",
+            "problemId": 1015,
+            "lang": "python",
+            "problemTitle": "가장 큰 사탕 찾기",
+            "userHandle": "코딩변태임태근제자",
+            "status": "RUNTIME_ERROR",
+            "message": null,
+            "createdAt": "2026년 06월 22일 16시 23분 53초"
+        },
+        {
+            "submissionId": "0a0bf0c2-a79e-457b-ba2d-8276929ea94e",
+            "problemId": 1015,
+            "lang": "java",
+            "problemTitle": "가장 큰 사탕 찾기",
+            "userHandle": "ytk030305",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 05월 29일 16시 41분 35초"
+        },
+        {
+            "submissionId": "e20eea10-86f4-442c-8e38-282f4c5ce44a",
+            "problemId": 1015,
+            "lang": "java",
+            "problemTitle": "가장 큰 사탕 찾기",
+            "userHandle": "ytk030305",
+            "status": "WRONG",
+            "message": null,
+            "createdAt": "2026년 05월 28일 23시 47분 14초"
+        },
+        {
+            "submissionId": "5780afa0-3bfb-47c3-85b2-e001d478f688",
+            "problemId": 1008,
+            "lang": "python",
+            "problemTitle": "행복한 마을의 전력망",
+            "userHandle": "ytk030305",
+            "status": "COMPLETE",
+            "message": null,
+            "createdAt": "2026년 05월 28일 11시 34분 04초"
+        }
+    ],
+    "page": {
+        "size": 10,
+        "number": 0,
+        "totalElements": 13,
+        "totalPages": 2
+    }
+}
