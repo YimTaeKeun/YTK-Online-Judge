@@ -1,228 +1,362 @@
-import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
-import { GradientBackground } from "../styles/GradientBackgrond"
-import { getSubmitDetail } from "../apis/Apis"
-import { useSearchParams } from "react-router-dom"
-import BoxContainer from "../components/atoms/BoxContainer"
-import Header from "../components/Header"
-import styled from "styled-components"
-import { Editor } from "@monaco-editor/react"
-import MiniTitleText from "../components/atoms/MiniTitleText"
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import styled from 'styled-components';
+import { Editor } from '@monaco-editor/react';
+import { AlertCircle, ArrowLeft, Check, Copy } from 'lucide-react';
+import Layout from '../components/Layout';
+import StatusBadge from '../components/common/StatusBadge';
+import { ErrorState, LoadingState } from '../components/common/StateFeedback';
+import { getSubmitDetail } from '../apis/Apis';
+import { useTheme } from '../hooks/useTheme';
+import { useToast } from '../hooks/useToast';
 
-interface CodeInfo{
-    userCode: string
-    createdAt: string | null
-    message: string | null
-    submissionId: string | null
-    problemId: number
-    status: string | null
-    userHandle: string | null
-    lang: string | null
+interface CodeInfo {
+  userCode: string;
+  createdAt: string | null;
+  message: string | null;
+  submissionId: string | null;
+  problemId: number;
+  status: string | null;
+  userHandle: string | null;
+  lang: string | null;
 }
 
-const Container = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    flex: 1;
-    padding: 2rem;
-`
+const PageContainer = styled.div`
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
 
-const DetailCard = styled(BoxContainer)`
-    width: min(100%, 1100px);
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-`
+  @media (max-width: 640px) {
+    padding: 16px 14px 36px;
+  }
+`;
+
+const TopNavRow = styled.div`
+  margin-bottom: 14px;
+`;
+
+const BackLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+  }
+`;
+
+const DetailCard = styled.section`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (max-width: 640px) {
+    padding: 16px;
+  }
+`;
 
 const HeaderRow = styled.div`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(17, 24, 39, 0.08);
-`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-default);
+`;
 
 const Title = styled.h1`
-    margin: 0;
-    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
-    color: #1f2937;
-`
-
-const StatusBadge = styled.span<{ $status?: string | null }>`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 0.9rem;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    background: ${({ $status }) => {
-        if (!$status) return "#e5e7eb";
-        if ($status.includes("성공") || $status.includes("맞았습니다") || $status.includes("AC") || $status.includes("Accepted")) return "#dcfce7";
-        if ($status.includes("실패") || $status.includes("오답") || $status.includes("WA") || $status.includes("Wrong")) return "#fee2e2";
-        if ($status.includes("채점") || $status.includes("런타임") || $status.includes("RE") || $status.includes("Runtime")) return "#fff7ed";
-        return "#e0e7ff";
-    }};
-    color: ${({ $status }) => {
-        if (!$status) return "#374151";
-        if ($status.includes("성공") || $status.includes("맞았습니다") || $status.includes("AC") || $status.includes("Accepted")) return "#166534";
-        if ($status.includes("실패") || $status.includes("오답") || $status.includes("WA") || $status.includes("Wrong")) return "#b91c1c";
-        if ($status.includes("채점") || $status.includes("런타임") || $status.includes("RE") || $status.includes("Runtime")) return "#9a4d00";
-        return "#3730a3";
-    }};
-    border: 1px solid rgba(15, 23, 42, 0.06);
-`
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
 
 const MetaGrid = styled.div`
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1rem;
-`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+`;
 
 const MetaItem = styled.div`
-    background: #f8fafc;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 14px;
-    padding: 1rem 1.1rem;
-`
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 0;
+`;
 
 const MetaLabel = styled.div`
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 0.45rem;
-`
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+`;
 
 const MetaValue = styled.div`
-    font-size: 1rem;
-    font-weight: 600;
-    color: #111827;
-    line-height: 1.5;
-`
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
 
-const LinkText = styled.button`
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    font: inherit;
-    cursor: pointer;
-    color: #2f6fed;
+const ProblemLink = styled(Link)`
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  text-decoration: none;
+
+  &:hover {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-align: left;
-`
+    text-underline-offset: 3px;
+  }
+`;
 
 const MessageBox = styled.div`
-    background: linear-gradient(135deg, rgba(255, 247, 237, 0.9), rgba(254, 242, 242, 0.8));
-    border: 1px solid rgba(251, 146, 60, 0.16);
-    border-radius: 14px;
-    padding: 1rem 1.1rem;
-    color: #7c2d12;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    white-space: pre-wrap;
-`
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: var(--status-re-bg);
+  border: 1px solid var(--status-re-border);
+  color: var(--status-re-fg);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+`;
 
 const CodeSection = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
 
-const SectionTitle = styled(MiniTitleText)`
-    margin: 0;
-    font-size: 1rem;
-    color: #374151;
-`
+const CodeHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+`;
+
+const SectionTitle = styled.h2`
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
+
+const CopyButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+`;
+
+const EditorFrame = styled.div`
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  overflow: hidden;
+`;
 
 const UserCodeDetail = () => {
-    const [searchParams] = useSearchParams()
-    const [codeInfo, setCodeInfo] = useState<CodeInfo>();
+  const [searchParams] = useSearchParams();
+  const [codeInfo, setCodeInfo] = useState<CodeInfo | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
-    // 제출 번호
-    const submitCode = searchParams.get("sid")
-    const navigate = useNavigate()
+  const submitCode = searchParams.get('sid');
+  const navigate = useNavigate();
+  const { monacoTheme } = useTheme();
+  const { showToast } = useToast();
 
-    useEffect(() => {
-        if(submitCode == null) navigate("/");
-        else{
-            getSubmitDetail(submitCode)
-                    .then((data) => {
-                        console.log(data.data)
-                        setCodeInfo(data.data)
-                    })
-                    .catch((err) => {
-                        console.log(err)
-                    })
+  useEffect(() => {
+    if (submitCode == null) {
+      navigate('/');
+      return;
+    }
+
+    let active = true;
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    getSubmitDetail(submitCode)
+      .then((data) => {
+        if (active) {
+          setCodeInfo(data.data);
         }
-        
-    }, [submitCode])
+      })
+      .catch(() => {
+        if (active) {
+          setErrorMessage('제출 코드를 불러오는 중 오류가 발생했습니다.');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
 
-    return <GradientBackground>
-        <Header />
-        <Container>
-            <DetailCard>
-                <HeaderRow>
-                    <Title>코드 정보</Title>
-                    <StatusBadge $status={codeInfo?.status}>{codeInfo?.status ?? "대기 중"}</StatusBadge>
-                </HeaderRow>
+    return () => {
+      active = false;
+    };
+  }, [submitCode, navigate]);
 
-                <MetaGrid>
-                    <MetaItem>
-                        <MetaLabel>문제</MetaLabel>
-                        <MetaValue>
-                            <LinkText onClick={() => navigate(`/problems/${codeInfo?.problemId}`)}>
-                                #{codeInfo?.problemId ?? "-"}
-                            </LinkText>
-                        </MetaValue>
-                    </MetaItem>
+  const handleCopyCode = async () => {
+    if (!codeInfo?.userCode) return;
+    try {
+      await navigator.clipboard.writeText(codeInfo.userCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      showToast('코드 복사에 실패했습니다.', 'error');
+    }
+  };
 
-                    <MetaItem>
-                        <MetaLabel>제출일</MetaLabel>
-                        <MetaValue>{codeInfo?.createdAt ?? "-"}</MetaValue>
-                    </MetaItem>
+  return (
+    <Layout>
+      <PageContainer>
+        <TopNavRow>
+          <BackLink to="/submissions">
+            <ArrowLeft size={14} aria-hidden="true" />
+            채점 현황으로 돌아가기
+          </BackLink>
+        </TopNavRow>
 
-                    <MetaItem>
-                        <MetaLabel>작성자</MetaLabel>
-                        <MetaValue>{codeInfo?.userHandle ?? "-"}</MetaValue>
-                    </MetaItem>
-                    <MetaItem>
-                        <MetaLabel>제출 언어</MetaLabel>
-                        <MetaValue>{codeInfo?.lang ?? "-"}</MetaValue>
-                    </MetaItem>
-                </MetaGrid>
+        <DetailCard>
+          {isLoading ? (
+            <LoadingState message="제출 코드를 불러오는 중..." />
+          ) : errorMessage ? (
+            <ErrorState message={errorMessage} />
+          ) : (
+            <>
+              <HeaderRow>
+                <Title>코드 정보</Title>
+                <StatusBadge status={codeInfo?.status} />
+              </HeaderRow>
 
-                {
-                    (codeInfo?.message) &&
-                    <MessageBox>
-                        {codeInfo.message}
-                    </MessageBox>
-                }
+              <MetaGrid>
+                <MetaItem>
+                  <MetaLabel>문제</MetaLabel>
+                  <MetaValue>
+                    {codeInfo?.problemId != null ? (
+                      <ProblemLink to={`/problems/${codeInfo.problemId}`}>
+                        #{codeInfo.problemId}
+                      </ProblemLink>
+                    ) : (
+                      '-'
+                    )}
+                  </MetaValue>
+                </MetaItem>
 
-                <CodeSection>
-                    <SectionTitle>제출 코드</SectionTitle>
-                    <Editor
-                        height="500px"
-                        language={codeInfo?.lang ?? "Text"}
-                        theme="vs-dark"
-                        value={codeInfo?.userCode}
-                        options={{
-                            readOnly: true,
-                            minimap: { enabled: false },
-                            fontSize: 15,
-                            wordWrap: "on",
-                            scrollBeyondLastLine: false,
-                        }}
-                        />
-                </CodeSection>
-            </DetailCard>
-        </Container>
-    </GradientBackground>
-}
+                <MetaItem>
+                  <MetaLabel>제출일</MetaLabel>
+                  <MetaValue title={codeInfo?.createdAt ?? undefined}>
+                    {codeInfo?.createdAt ?? '-'}
+                  </MetaValue>
+                </MetaItem>
 
-export default UserCodeDetail
+                <MetaItem>
+                  <MetaLabel>작성자</MetaLabel>
+                  <MetaValue title={codeInfo?.userHandle ?? undefined}>
+                    {codeInfo?.userHandle ?? '-'}
+                  </MetaValue>
+                </MetaItem>
+
+                <MetaItem>
+                  <MetaLabel>제출 언어</MetaLabel>
+                  <MetaValue>{codeInfo?.lang ?? '-'}</MetaValue>
+                </MetaItem>
+              </MetaGrid>
+
+              {codeInfo?.message && (
+                <MessageBox role="status">
+                  <AlertCircle size={18} aria-hidden="true" />
+                  <span>{codeInfo.message}</span>
+                </MessageBox>
+              )}
+
+              <CodeSection>
+                <CodeHeader>
+                  <SectionTitle>제출 코드</SectionTitle>
+                  <CopyButton type="button" onClick={handleCopyCode}>
+                    {copied ? (
+                      <>
+                        <Check size={14} aria-hidden="true" /> 복사됨
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} aria-hidden="true" /> 코드 복사
+                      </>
+                    )}
+                  </CopyButton>
+                </CodeHeader>
+                <EditorFrame>
+                  <Editor
+                    height="500px"
+                    language={(codeInfo?.lang ?? 'plaintext').toLowerCase()}
+                    theme={monacoTheme}
+                    value={codeInfo?.userCode ?? ''}
+                    options={{
+                      readOnly: true,
+                      minimap: { enabled: false },
+                      fontSize: 14,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      wordWrap: 'on',
+                      scrollBeyondLastLine: false,
+                      padding: { top: 14, bottom: 14 },
+                    }}
+                  />
+                </EditorFrame>
+              </CodeSection>
+            </>
+          )}
+        </DetailCard>
+      </PageContainer>
+    </Layout>
+  );
+};
+
+export default UserCodeDetail;

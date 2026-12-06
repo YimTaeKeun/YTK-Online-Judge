@@ -1,191 +1,266 @@
-import Header from "../components/Header"
-import { GradientBackground } from "../styles/GradientBackgrond"
-import styled from "styled-components"
-import { animation } from "../styles/components"
-import { useUser } from "../contexts/UserContext"
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { checkHandleAvailable, setUserHandle } from "../apis/Apis"
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import styled from 'styled-components';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import Layout from '../components/Layout';
+import { checkHandleAvailable, setUserHandle } from '../apis/Apis';
+import { useUser } from '../contexts/UserContext';
+import { useToast } from '../hooks/useToast';
 
-const Body = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    /* 부모 크기를 믿고 끝까지 늘림 */
-    flex: 1;
-`
+const PageContainer = styled.div`
+  flex: 1;
+  width: 100%;
+  padding: 32px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
 
-const BoxContainer = styled.div`
-    gap: 1rem;
-    display: flex;
-    /* 아래로 내려감 */
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+const HandleCard = styled.section`
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 32px 28px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 
-    min-width: 40%;
+  @media (max-width: 480px) {
+    padding: 24px 18px;
+  }
+`;
 
-    background-color: white;
-
-    /* 상하 */
-    padding: 1rem 2rem;
-    border-radius: 10px;
-
-    box-shadow: 2px 2px 0px 0px black;
-
-    animation-name: ${animation.slideUp};
-    animation-duration: 0.5s;
-`
+const HeaderBlock = styled.div`
+  text-align: center;
+`;
 
 const Title = styled.h1`
-  font-size: 25px;
-  font-weight: 700;
-  color: black;
   margin: 0;
-  text-align: center;
-`
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
 
 const SubTitle = styled.p`
-    margin: 0;
-    color: #6B7280;
-    font-size: 1rem;
-`
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+`;
 
 const Divider = styled.div`
   width: 100%;
-  height: 2px;
-  background: gray;
-  margin: 1rem 0;
-`
+  height: 1px;
+  background-color: var(--border-default);
+`;
 
-const InputContainer = styled.div`
+const Form = styled.form`
   display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  width: 100%;
-`
+  flex-direction: column;
+  gap: 14px;
+`;
+
+const FieldLabel = styled.label`
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+`;
+
+const InputRow = styled.div`
+  display: flex;
+  gap: 8px;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+`;
 
 const HandleInput = styled.input`
   flex: 1;
-  border-radius: 5px;
-  font-size: 15px;
-  background: #F8F7F2;
-  color: gray;
-  font-weight: 600;
-  min-height: 3rem;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
 
   &::placeholder {
-    color: #9CA3AF;
+    color: var(--text-muted);
   }
 
   &:focus {
     outline: none;
-    border-color: #fffbf3;
-    box-shadow: 0 0 0 3px gray;
+    border-color: var(--accent);
   }
-
-  @media (max-width: 768px) {
-    width: 100%;
-  }
-`
+`;
 
 const CheckButton = styled.button`
-    padding: 1rem 1.2rem;
-    border-radius: 12px;
-    cursor: pointer;
-    border: 1px solid black;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 
-    &:hover{
-        transform: translateY(-1px);
-    }
-`
+  &:hover {
+    background-color: var(--bg-hover);
+  }
+`;
+
+const FeedbackMessage = styled.div<{ $type: 'success' | 'error' }>`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  background-color: ${({ $type }) =>
+    $type === 'success' ? 'var(--status-ac-bg)' : 'var(--status-wa-bg)'};
+  color: ${({ $type }) =>
+    $type === 'success' ? 'var(--status-ac-fg)' : 'var(--status-wa-fg)'};
+  border: 1px solid
+    ${({ $type }) =>
+      $type === 'success' ? 'var(--status-ac-border)' : 'var(--status-wa-border)'};
+
+  svg {
+    flex-shrink: 0;
+  }
+`;
 
 const SetButton = styled.button`
-    width: 100%;
-    height: 3rem;
-    cursor: pointer;
-    border-radius: 12px;
-    border: 1px solid black;
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 
-    &:hover{
-        transform: translateY(-1px);
-    }
-`
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+`;
 
 const SetHandleScreen = () => {
-    const [handle, setHandle] = useState("");
-    const [isHandleChecked, setIsHandleChecked] = useState(false);
-    const navigate = useNavigate();
-    const {setHasHandle, setUserName, setIsLoggedIn} = useUser();
+  const [handle, setHandle] = useState('');
+  const [isHandleChecked, setIsHandleChecked] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null
+  );
+  const navigate = useNavigate();
+  const { setHasHandle, setUserName, setIsLoggedIn } = useUser();
+  const { showToast } = useToast();
 
-    const checkHandle = () => {
-        if (!handle.trim()) {
-            alert("닉네임을 입력해주세요.");
-            return;
-        }
-
-        checkHandleAvailable(handle)
-            .then((response) => {
-                if(response.data === "TRUE") {
-                    alert(`닉네임 "${handle}"(은)는 사용 가능합니다!`)
-                    setIsHandleChecked(true);
-                } else {
-                    alert(`닉네임 "${handle}"(은)는 이미 사용 중입니다. 다른 닉네임을 입력해주세요.`)
-                    setIsHandleChecked(false);
-                }
-            })
+  const checkHandle = () => {
+    if (!handle.trim()) {
+      setFeedback({ type: 'error', text: '닉네임을 입력해주세요.' });
+      return;
     }
 
-    const submitHandle = () => {
-        if (!isHandleChecked) {
-            alert("닉네임 중복 확인을 먼저 해주세요.")
-            return;
-        }
+    checkHandleAvailable(handle).then((response) => {
+      if (response.data === 'TRUE') {
+        const msg = `닉네임 "${handle}"(은)는 사용 가능합니다!`;
+        setFeedback({ type: 'success', text: msg });
+        setIsHandleChecked(true);
+      } else {
+        const msg = `닉네임 "${handle}"(은)는 이미 사용 중입니다. 다른 닉네임을 입력해주세요.`;
+        setFeedback({ type: 'error', text: msg });
+        setIsHandleChecked(false);
+      }
+    });
+  };
 
-        if(handle.trim() === "") {
-            alert("닉네임은 공백일 수 없습니다.")
-            return;
-        }
+  const submitHandle = (e?: FormEvent) => {
+    if (e) e.preventDefault();
 
-        setUserHandle(handle)
-        .then((response) => {
-            alert("닉네임이 성공적으로 설정되었습니다!")
-            setUserHandle(response.data.handle)
-            setHasHandle(true)
-            setUserName(response.data.handle)
-            setIsLoggedIn(true)
-        })
-        .catch((err) => {
-            console.error("닉네임 설정 실패:", err.response?.data || err.message)
-            alert("닉네임 설정에 실패했습니다. 다시 시도해주세요.")
-        })
-        .finally(() => {
-            navigate("/")
-        })
+    if (!isHandleChecked) {
+      setFeedback({ type: 'error', text: '닉네임 중복 확인을 먼저 해주세요.' });
+      return;
     }
-    return <GradientBackground>
-        <Header />
-        <Body>
-            <BoxContainer>
-                <Title>
-                    사용자 닉네임 설정
-                </Title>
-                <SubTitle>
-                    YTK Oline Judge에서 사용할 닉네임을 설정해주세요
-                </SubTitle>
-                <Divider/>
-                <InputContainer>
-                    <HandleInput
-                    type="text" 
-                    value={handle}
-                    onChange={(e) => setHandle(e.target.value)} 
-                    placeholder="닉네임 입력"/>
-                    <CheckButton onClick={checkHandle}>중복 확인</CheckButton>
-                </InputContainer>
-                <SetButton onClick={submitHandle}>설정하기</SetButton>
-            </BoxContainer>
-        </Body>
-    </GradientBackground>
-}
 
-export default SetHandleScreen
+    if (handle.trim() === '') {
+      setFeedback({ type: 'error', text: '닉네임은 공백일 수 없습니다.' });
+      return;
+    }
+
+    setUserHandle(handle)
+      .then((response) => {
+        showToast('닉네임이 성공적으로 설정되었습니다!', 'success');
+        setUserHandle(response.data.handle);
+        setHasHandle(true);
+        setUserName(response.data.handle);
+        setIsLoggedIn(true);
+      })
+      .catch((err) => {
+        console.error('닉네임 설정 실패:', err.response?.data || err.message);
+        showToast('닉네임 설정에 실패했습니다. 다시 시도해주세요.', 'error');
+      })
+      .finally(() => {
+        navigate('/');
+      });
+  };
+
+  return (
+    <Layout fullHeight>
+      <PageContainer>
+        <HandleCard aria-labelledby="set-handle-title">
+          <HeaderBlock>
+            <Title id="set-handle-title">사용자 닉네임 설정</Title>
+            <SubTitle>YTK Online Judge에서 사용할 닉네임을 설정해주세요</SubTitle>
+          </HeaderBlock>
+
+          <Divider />
+
+          <Form onSubmit={submitHandle}>
+            <FieldLabel htmlFor="handle-input">닉네임</FieldLabel>
+            <InputRow>
+              <HandleInput
+                id="handle-input"
+                type="text"
+                value={handle}
+                onChange={(e) => {
+                  setHandle(e.target.value);
+                  setIsHandleChecked(false);
+                  setFeedback(null);
+                }}
+                placeholder="닉네임 입력"
+              />
+              <CheckButton type="button" onClick={checkHandle}>
+                중복 확인
+              </CheckButton>
+            </InputRow>
+
+            {feedback && (
+              <FeedbackMessage
+                $type={feedback.type}
+                role={feedback.type === 'error' ? 'alert' : 'status'}
+              >
+                {feedback.type === 'success' ? (
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                ) : (
+                  <AlertCircle size={16} aria-hidden="true" />
+                )}
+                <span>{feedback.text}</span>
+              </FeedbackMessage>
+            )}
+
+            <SetButton type="submit">설정하기</SetButton>
+          </Form>
+        </HandleCard>
+      </PageContainer>
+    </Layout>
+  );
+};
+
+export default SetHandleScreen;

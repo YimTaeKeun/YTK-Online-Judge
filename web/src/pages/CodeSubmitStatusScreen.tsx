@@ -1,330 +1,557 @@
-import Header from "../components/Header"
-import { GradientBackground } from "../styles/GradientBackgrond"
-import styled from "styled-components"
-import { animation } from "../styles/components"
-import PaginationComponent from "../components/PaginationComponent"
-// import SubmissionData from "../dummys/submission_status.json";
-import { getSubmissionList } from "../apis/Apis"
-import { useEffect, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
-import { useUser } from "../contexts/UserContext"
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import styled from 'styled-components';
+import { Code2, RotateCcw, Search, X } from 'lucide-react';
+import Layout from '../components/Layout';
+import PaginationComponent from '../components/PaginationComponent';
+import StatusBadge from '../components/common/StatusBadge';
+import { EmptyState, ErrorState, LoadingState } from '../components/common/StateFeedback';
+import { getSubmissionList } from '../apis/Apis';
+import { useUser } from '../contexts/UserContext';
+import { useToast } from '../hooks/useToast';
 
-// 상태 메시지 변환
-const getStatusText = (status: string) => {
-  const statusMap: Record<string, string> = {
-    COMPLETE: '정답',
-    PENDING: '채점 대기',
-    RUNTIME_ERROR: '런타임 에러',
-    WRONG: '오답'
+const PageContainer = styled.div`
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+
+  @media (max-width: 640px) {
+    padding: 20px 14px 36px;
   }
-  return statusMap[status] || status
-}
+`;
 
-const Body = styled.div`
-    flex: 1;
-    width: 100%;
-    padding: 40px 20px;
-    overflow-y: auto;
-    background: transparent;
-    min-width: 0;
-`
+const PageHeader = styled.div`
+  margin-bottom: 20px;
+`;
 
-const Container = styled.div`
-    border-radius: 16px;
-    max-width: 1200px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 20px 40px;
-    animation-name: ${animation.slideUp};
-    animation-duration: 0.5s;
-    background: linear-gradient(135deg, #fff8e8 0%, #f4ebd7 100%);
-    box-sizing: border-box;
+const PageTitle = styled.h1`
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+`;
 
-    @media (max-width: 768px) {
-        padding: 16px 16px 24px;
-    }
-`
+const PageSubtitle = styled.p`
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+`;
 
-const Title = styled.div`
-    font-size: 30px;
+const FilterCard = styled.section`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+`;
+
+const SearchForm = styled.form`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+`;
+
+const FieldLabel = styled.label`
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+`;
+
+const InputWrap = styled.div`
+  position: relative;
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+`;
+
+const IconWrap = styled.span`
+  position: absolute;
+  left: 12px;
+  display: inline-flex;
+  color: var(--text-muted);
+  pointer-events: none;
+`;
+
+const SearchInput = styled.input`
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 14px;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+`;
+
+const ClearButton = styled.button`
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-hover);
+  }
+`;
+
+const SubmitButton = styled.button`
+  height: 40px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+`;
+
+const ResetButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+`;
+
+const TableCard = styled.div`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+`;
+
+const DesktopTableWrap = styled.div`
+  width: 100%;
+  overflow-x: auto;
+
+  @media (max-width: 640px) {
+    display: none;
+  }
+`;
+
+const StyledTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--text-primary);
+`;
+
+const TableHead = styled.thead`
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
+
+  th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12px;
     font-weight: 600;
-
-    @media (max-width: 768px) {
-        font-size: 24px;
-    }
-`
-
-const FilterBox = styled.div`
-    margin-top: 20px;
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    flex-wrap: wrap;
-
-    div{
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        overflow: hidden;
-        font-weight: 500;
-    }
-
-    input{
-        border-radius: 10px;
-        border: 2px solid gray;
-        min-height: 40px;
-        width: min(100%, 15rem);
-        flex: 1 1 15rem;
-        padding: 0 12px;
-        box-sizing: border-box;
-    }
-
-    @media (max-width: 768px) {
-        gap: 0.75rem;
-        align-items: stretch;
-
-        div {
-            width: 100%;
-        }
-
-        input {
-            width: 100%;
-        }
-    }
-`
-
-const Button = styled.button`
-    border-radius: 10px;
-    background-color: transparent;
-    border: 1px solid gray;
-    min-height: 40px;
-    width: 5rem;
-    cursor: pointer;
-    /* 수평거리 수직거리 흐림반경 번짐반경 색상 내부그림자 */
-    box-shadow: 1px 1px 0px 0px gray;
-
-    &:hover{
-        
-        transform: translateY(1px);
-    }
-    &:active{
-        box-shadow: 0px 0px 0px 0px gray;
-    }
-
-    /* 모바일 화면에서  */
-    @media (max-width: 768px) {
-        width: 100%;
-        max-width: 8rem;
-    }
-`
-
-const StatusBox = styled.div`
-    overflow-x: auto;
-    margin-top: 2rem;
-`
-
-const StatusTable = styled.table`
-    border-radius: 20px;
-    overflow: hidden;
-    width: 100%;
-    min-width: 720px;
-    border-collapse: collapse;
-
-    /* @media (max-width: 800px) {
-        min-width: 50px;
-        max-width: 360px;
-    } */
-
-    thead{
-        background-color: #f2aa6a;
-        color: black;
-    }
-
-    tbody{
-        background-color: transparent;
-        tr{
-            border-bottom: 1px solid black;
-            transition: all 0.25s ease-in-out;
-
-            &:hover{
-                background-color: #f8e3c8;
-            }
-        }
-    }
-
-    th{
-        padding: 12px 10px;
-        text-align: center;
-        align-items: center;
-        white-space: nowrap;
-    }
-`
-
-
-const TableItem = styled.td`
+    color: var(--text-secondary);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 70px;
-    padding: 8px 4px;
-    text-align: center;
-    align-items: center;
-    white-space: nowrap;
+  }
+`;
 
-    @media (max-width: 768px) {
-        max-width: 140px;
-    }
-`
+const TableBody = styled.tbody`
+  tr {
+    border-bottom: 1px solid var(--border-default);
+    transition: background-color 0.12s ease;
+  }
 
-const TableItemLink = styled(TableItem)`
-    cursor: pointer;
+  tr:last-child {
+    border-bottom: none;
+  }
+
+  tr:hover {
+    background-color: var(--bg-hover);
+  }
+
+  td {
+    padding: 12px 14px;
+    vertical-align: middle;
+  }
+`;
+
+const SubmissionIdText = styled.span`
+  display: inline-block;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  vertical-align: middle;
+`;
+
+const ProblemLink = styled(Link)`
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
     text-decoration: underline;
-`
+    text-underline-offset: 3px;
+  }
+`;
 
-const ProblemLinkText = styled.a`
-    color: #8a820c;
-    text-decoration: none;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.25s ease-in-out;
+const ProblemNumLink = styled(ProblemLink)`
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+`;
 
-    &:hover {
-        color: #334155;
-        text-decoration: underline;
-    }
-`
+const HandleText = styled.span`
+  display: inline-block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--text-primary);
+  font-weight: 500;
+`;
 
-const StatusBadge = styled.div<{status: string}>`
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    background-color: ${
-        (props) => {
-            switch(props.status){
-                case 'COMPLETE':
-                    return '#d4edda'
-                case 'PENDING':
-                    return '#fff3cd';
-                case 'RUNTIME_ERROR':
-                    return '#f8d7da';
-                case 'WRONG':
-                    return '#f8d7da';
-                default:
-                    return 'gray';
-            }
-        }
-    };
-    border-radius: 10px;
-`
+const LangDetailButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 
-interface SubmissionDataInterface{
-    submissionId: string,
-    problemId: number,
-    problemTitle: string,
-    lang: string,
-    userHandle: string,
-    status: string,
-    message: string,
-    createdAt: string
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent-text);
+    background-color: var(--accent-soft);
+  }
+`;
+
+const TimeText = styled.span`
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+`;
+
+const MobileCardList = styled.div`
+  display: none;
+
+  @media (max-width: 640px) {
+    display: flex;
+    flex-direction: column;
+  }
+`;
+
+const MobileCard = styled.article`
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const MobileRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+`;
+
+const MobileMeta = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+`;
+
+interface SubmissionDataInterface {
+  submissionId: string;
+  problemId: number;
+  problemTitle: string;
+  lang: string;
+  userHandle: string;
+  status: string;
+  message: string;
+  createdAt: string;
 }
 
 const CodeSubmitStatusScreen = () => {
-    const [searchParams] = useSearchParams()
-    const [submissionData, setSubmissionData] = useState<SubmissionDataInterface[] | null>(null);
-    const [totalPage, setTotalPage] = useState(1)
-    const {isLoggedIn} = useUser()
+  const [searchParams] = useSearchParams();
+  const [submissionData, setSubmissionData] = useState<SubmissionDataInterface[] | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [totalPage, setTotalPage] = useState(1);
+  const { isLoggedIn } = useUser();
+  const { showToast } = useToast();
 
-    const [searchText, setSearchText] = useState('')
-    
-    const navigate = useNavigate()
+  const [searchText, setSearchText] = useState('');
+  const navigate = useNavigate();
 
-    // 현재 페이지
-    const nowPage = searchParams.get('page') || '1'
-    // 검색할 유저
-    const handle = searchParams.get('handle')
+  const nowPage = searchParams.get('page') || '1';
+  const handle = searchParams.get('handle');
 
-    useEffect(() => {
-        if(handle && handle != '') setSearchText(handle)
-        getSubmissionList(Number(nowPage), handle)
-        .then((data) => {
-            setSubmissionData(data.content)
-            setTotalPage(data.page.totalPages)
-        })
-    }, [window.location.search])
+  useEffect(() => {
+    let active = true;
+    setSearchText(handle ?? '');
+    setIsLoading(true);
+    setErrorMessage(null);
 
-    const buildSearchUrl = (page: string) => {
-        const params = new URLSearchParams()
-        // url 파라미터로부터 가져온 검색 텍스트를 가져옴
-        if(handle && handle != '') params.set('handle', handle)
-        params.set('page', page)
-        return `/submissions?${params.toString()}`
+    getSubmissionList(Number(nowPage), handle)
+      .then((data) => {
+        if (!active) return;
+        if (data && Array.isArray(data.content) && data.page) {
+          setSubmissionData(data.content);
+          setTotalPage(data.page.totalPages);
+        } else {
+          setSubmissionData([]);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setErrorMessage('채점 현황을 불러오는 중 오류가 발생했습니다.');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [nowPage, handle]);
+
+  const buildSearchUrl = (page: string) => {
+    const params = new URLSearchParams();
+    if (handle && handle !== '') params.set('handle', handle);
+    params.set('page', page);
+    return `/submissions?${params.toString()}`;
+  };
+
+  const handleSearchSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (searchText.trim() !== '') {
+      navigate(`/submissions?handle=${encodeURIComponent(searchText.trim())}`);
+    } else if (handle) {
+      navigate('/submissions');
     }
+  };
 
+  const handleOpenCodeDetail = (submissionId: string) => {
+    if (!isLoggedIn) {
+      showToast('로그인 후 이용 가능합니다.', 'error');
+      return;
+    }
+    navigate(`/submissions/detail?sid=${submissionId}`);
+  };
 
-    return <GradientBackground>
-        <Header />
-        <Body>
-            <Container>
-                <Title>채점 현황</Title>
-                <FilterBox>
-                    <div>사용자 검색</div>
-                    <input placeholder="사용자 아이디 입력...." value={searchText} onChange={(e) => setSearchText(e.target.value)}/>
-                    <Button onClick={() => {
-                        if(searchText.trim() != '') navigate(`/submissions?handle=${encodeURIComponent(searchText)}`)
-                    }} >검색</Button>
-                </FilterBox>
-                <StatusBox>
-                    <StatusTable>
-                        <thead>
-                            <tr>
-                                <th>제출 번호</th>
-                                <th style={{padding: '5px 4px'}}>문제 번호</th>
-                                <th style={{minWidth: "120px"}}>문제 제목</th>
-                                <th>제출자</th>
-                                <th>결과</th>
-                                <th>언어</th>
-                                <th>제출 시간</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {
-                                (submissionData != null && submissionData.length > 0) ?
-                                submissionData.map(
-                                    ((each) => {
-                                        return <tr>
-                                            <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.submissionId}</TableItem>
-                                            <TableItem style={{maxWidth: "10px"}}><ProblemLinkText onClick={() => navigate(`/problems/${each.problemId}`)}>{each.problemId}</ProblemLinkText></TableItem>
-                                            <TableItem style={{maxWidth: "20px"}}><ProblemLinkText onClick={() => navigate(`/problems/${each.problemId}`)}>{each.problemTitle}</ProblemLinkText></TableItem>
-                                            <TableItem>{each.userHandle}</TableItem>
-                                            <TableItem>
-                                                <StatusBadge status={each.status}>
-                                                    {getStatusText(each.status)}
-                                                </StatusBadge>
-                                                
-                                            </TableItem>
-                                            <TableItemLink onClick={() => {
-                                                if(!isLoggedIn) alert("로그인 후 이용 가능힙니다.");
-                                                else navigate(`/submissions/detail?sid=${each.submissionId}`)
-                                            }}>{each.lang}</TableItemLink>
-                                            <TableItem style={{overflow: "visible", whiteSpace: "wrap"}}>{each.createdAt}</TableItem>
-                                        </tr>
-                                    })
-                                ):
-                                <tr>
-                                    <td colSpan={7} style={{ textAlign: "center" }}>
-                                        채점 데이터가 없습니다.
-                                    </td>
-                                </tr>
-                                
-                            }
-                        </tbody>
-                    </StatusTable>
-                </StatusBox>
-                <PaginationComponent
-                    totalPage={totalPage} nowPageNumber={Number(nowPage)} handlePageFunc={(targetPage: number) => {
-                        navigate(buildSearchUrl(targetPage.toString()))
-                }}/>
-            </Container>
-        </Body>
-    </GradientBackground>
-}
+  return (
+    <Layout>
+      <PageContainer>
+        <PageHeader>
+          <PageTitle>채점 현황</PageTitle>
+          <PageSubtitle>실시간 제출 기록과 채점 결과를 확인할 수 있습니다.</PageSubtitle>
+        </PageHeader>
 
-export default CodeSubmitStatusScreen
+        <FilterCard aria-label="제출자 검색">
+          <SearchForm onSubmit={handleSearchSubmit}>
+            <FieldLabel htmlFor="handle-search-input">사용자 검색</FieldLabel>
+            <InputWrap>
+              <IconWrap aria-hidden="true">
+                <Search size={16} />
+              </IconWrap>
+              <SearchInput
+                id="handle-search-input"
+                type="search"
+                placeholder="사용자 닉네임 입력..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+              />
+              {searchText && (
+                <ClearButton
+                  type="button"
+                  aria-label="검색어 지우기"
+                  onClick={() => {
+                    setSearchText('');
+                    if (handle) navigate('/submissions');
+                  }}
+                >
+                  <X size={14} aria-hidden="true" />
+                </ClearButton>
+              )}
+            </InputWrap>
+            <SubmitButton type="submit">검색</SubmitButton>
+            {handle && (
+              <ResetButton type="button" onClick={() => navigate('/submissions')}>
+                <RotateCcw size={14} aria-hidden="true" />
+                전체 보기
+              </ResetButton>
+            )}
+          </SearchForm>
+        </FilterCard>
+
+        <TableCard>
+          {isLoading ? (
+            <LoadingState message="채점 현황을 불러오는 중..." />
+          ) : errorMessage ? (
+            <ErrorState message={errorMessage} />
+          ) : submissionData == null || submissionData.length === 0 ? (
+            <EmptyState
+              title="채점 데이터가 없습니다."
+              description={handle ? `'${handle}' 사용자의 제출 기록이 없습니다.` : undefined}
+            />
+          ) : (
+            <>
+              <DesktopTableWrap>
+                <StyledTable>
+                  <caption className="sr-only">코드 채점 현황 목록</caption>
+                  <TableHead>
+                    <tr>
+                      <th scope="col">제출 번호</th>
+                      <th scope="col">문제 번호</th>
+                      <th scope="col">문제 제목</th>
+                      <th scope="col">제출자</th>
+                      <th scope="col">결과</th>
+                      <th scope="col">언어</th>
+                      <th scope="col">제출 시간</th>
+                    </tr>
+                  </TableHead>
+                  <TableBody>
+                    {submissionData.map((each) => (
+                      <tr key={each.submissionId}>
+                        <td>
+                          <SubmissionIdText title={each.submissionId}>
+                            {each.submissionId}
+                          </SubmissionIdText>
+                        </td>
+                        <td>
+                          <ProblemNumLink to={`/problems/${each.problemId}`}>
+                            #{each.problemId}
+                          </ProblemNumLink>
+                        </td>
+                        <td>
+                          <ProblemLink to={`/problems/${each.problemId}`}>
+                            {each.problemTitle}
+                          </ProblemLink>
+                        </td>
+                        <td>
+                          <HandleText title={each.userHandle}>{each.userHandle}</HandleText>
+                        </td>
+                        <td>
+                          <StatusBadge status={each.status} />
+                        </td>
+                        <td>
+                          <LangDetailButton
+                            type="button"
+                            onClick={() => handleOpenCodeDetail(each.submissionId)}
+                            title="제출 코드 상세 보기"
+                          >
+                            <Code2 size={13} aria-hidden="true" />
+                            {each.lang}
+                          </LangDetailButton>
+                        </td>
+                        <td>
+                          <TimeText>{each.createdAt}</TimeText>
+                        </td>
+                      </tr>
+                    ))}
+                  </TableBody>
+                </StyledTable>
+              </DesktopTableWrap>
+
+              <MobileCardList aria-label="모바일 채점 현황 목록">
+                {submissionData.map((each) => (
+                  <MobileCard key={each.submissionId}>
+                    <MobileRow>
+                      <ProblemLink to={`/problems/${each.problemId}`}>
+                        #{each.problemId} {each.problemTitle}
+                      </ProblemLink>
+                      <StatusBadge status={each.status} />
+                    </MobileRow>
+                    <MobileRow>
+                      <HandleText title={each.userHandle}>{each.userHandle}</HandleText>
+                      <LangDetailButton
+                        type="button"
+                        onClick={() => handleOpenCodeDetail(each.submissionId)}
+                      >
+                        <Code2 size={13} aria-hidden="true" />
+                        {each.lang} 코드 보기
+                      </LangDetailButton>
+                    </MobileRow>
+                    <MobileMeta>
+                      <span>{each.createdAt}</span>
+                      <SubmissionIdText title={each.submissionId}>
+                        ID: {each.submissionId}
+                      </SubmissionIdText>
+                    </MobileMeta>
+                  </MobileCard>
+                ))}
+              </MobileCardList>
+            </>
+          )}
+        </TableCard>
+
+        <PaginationComponent
+          totalPage={totalPage}
+          nowPageNumber={Number(nowPage)}
+          handlePageFunc={(targetPage: number) => {
+            navigate(buildSearchUrl(targetPage.toString()));
+          }}
+        />
+      </PageContainer>
+    </Layout>
+  );
+};
+
+export default CodeSubmitStatusScreen;

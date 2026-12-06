@@ -1,18 +1,200 @@
-/* 글씨체 임포트 */
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap');
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
 
-/* 글로벌 박스 사이징 및 모바일 대응 */
-*, *::before, *::after {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --bg-canvas: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-subtle: #F1F3F5;
+  --bg-hover: #EEF1F5;
+
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-text: #C2410C;
+  --accent-fg: #FFFFFF;
+  --accent-soft: rgba(234, 88, 12, 0.10);
+
+  --status-ac-bg: #DCFCE7;
+  --status-ac-fg: #166534;
+  --status-ac-border: #BBF7D0;
+
+  --status-wa-bg: #FEE2E2;
+  --status-wa-fg: #B91C1C;
+  --status-wa-border: #FECACA;
+
+  --status-re-bg: #FFEDD5;
+  --status-re-fg: #9A3412;
+  --status-re-border: #FED7AA;
+
+  --status-pending-bg: #FEF3C7;
+  --status-pending-fg: #92400E;
+  --status-pending-border: #FDE68A;
+
+  --status-neutral-bg: #F1F5F9;
+  --status-neutral-fg: #334155;
+  --status-neutral-border: #CBD5E1;
+
+  --tier-1-bg: #ECFDF5;
+  --tier-1-fg: #047857;
+  --tier-2-bg: #F0F9FF;
+  --tier-2-fg: #0369A1;
+  --tier-3-bg: #FFFBEB;
+  --tier-3-fg: #B45309;
+  --tier-4-bg: #FFF7ED;
+  --tier-4-fg: #C2410C;
+  --tier-5-bg: #FEF2F2;
+  --tier-5-fg: #B91C1C;
+  --tier-6-bg: #FAF5FF;
+  --tier-6-fg: #7E22CE;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --focus-ring: 0 0 0 3px rgba(234, 88, 12, 0.35);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0F1117;
+  --bg-surface: #181B23;
+  --bg-surface-elevated: #20242F;
+  --bg-subtle: #252A36;
+  --bg-hover: #2A303E;
+
+  --border-default: #2E3444;
+  --border-strong: #3F475C;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --accent: #FFA116;
+  --accent-hover: #FFB340;
+  --accent-text: #FFA116;
+  --accent-fg: #111827;
+  --accent-soft: rgba(255, 161, 22, 0.14);
+
+  --status-ac-bg: rgba(34, 197, 94, 0.16);
+  --status-ac-fg: #4ADE80;
+  --status-ac-border: rgba(34, 197, 94, 0.30);
+
+  --status-wa-bg: rgba(239, 68, 68, 0.16);
+  --status-wa-fg: #F87171;
+  --status-wa-border: rgba(239, 68, 68, 0.30);
+
+  --status-re-bg: rgba(251, 146, 60, 0.16);
+  --status-re-fg: #FB923C;
+  --status-re-border: rgba(251, 146, 60, 0.30);
+
+  --status-pending-bg: rgba(250, 204, 21, 0.16);
+  --status-pending-fg: #FACC15;
+  --status-pending-border: rgba(250, 204, 21, 0.30);
+
+  --status-neutral-bg: rgba(148, 163, 184, 0.16);
+  --status-neutral-fg: #CBD5E1;
+  --status-neutral-border: rgba(148, 163, 184, 0.30);
+
+  --tier-1-bg: rgba(16, 185, 129, 0.16);
+  --tier-1-fg: #34D399;
+  --tier-2-bg: rgba(56, 189, 248, 0.16);
+  --tier-2-fg: #38BDF8;
+  --tier-3-bg: rgba(245, 158, 11, 0.16);
+  --tier-3-fg: #FBBF24;
+  --tier-4-bg: rgba(249, 115, 22, 0.16);
+  --tier-4-fg: #FB923C;
+  --tier-5-bg: rgba(239, 68, 68, 0.16);
+  --tier-5-fg: #F87171;
+  --tier-6-bg: rgba(192, 132, 252, 0.16);
+  --tier-6-fg: #C084FC;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(255, 161, 22, 0.40);
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body, html, #root {
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
-  height: 100%;
+  min-height: 100%;
   min-width: 0;
 }
 
 body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* KaTeX 테마 동기화 */
+.katex {
+  color: var(--text-primary);
+  font-size: 1.03em;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

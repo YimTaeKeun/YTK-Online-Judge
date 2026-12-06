@@ -1,112 +1,265 @@
-import styled from "styled-components"
-import Header from "../components/Header"
-import { animation } from "../styles/components"
-import { useNavigate } from "react-router-dom"
-import { GradientBackground } from "../styles/GradientBackgrond"
+import { Link } from 'react-router-dom';
+import styled from 'styled-components';
+import { ArrowRight, CheckCircle2, Code2, Sparkles, Terminal } from 'lucide-react';
+import Layout from '../components/Layout';
 
-const BodyContainer = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    /* padding-bottom: 25%; */
-    /* padding-top: 10%; */
-    flex: 1;
-`
-const ThreeTextContainer = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: center;
-`
+const PageContainer = styled.div`
+  flex: 1;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 48px;
 
-const Box = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    border: 1px solid gray;
-    border-radius: 15px;
-    padding: 40px 20px;
-    width: 60%;
-    box-shadow: 10px 10px 5px rgba(0, 0, 0, 0.3), 0 5px 2px rgba(0, 0, 0, 0.23);
+  @media (max-width: 640px) {
+    padding: 32px 14px 48px;
+    gap: 32px;
+  }
+`;
 
-    
-    @media (max-width: 800px) {
-        width: 100%;
-    }
+const HeroSection = styled.section`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 48px 40px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
 
-`
+  @media (max-width: 640px) {
+    padding: 32px 20px;
+  }
+`;
 
-const Text = styled.div`
-    font-size: 20px;
-    font-weight: 400;
-    color: black;
-    animation-name: ${animation.slideUp};
-    animation-duration: 1s;
-    font-family: "Dancing Script", cursive;
-`
+const Eyebrow = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+`;
 
-const MarginBox = styled.div`
-    margin: 30px;
-    @media (max-width: 480px) {
-        margin: 10px;
-    }
-`
+const SloganRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-secondary);
+`;
 
-const MainTitle = styled.p`
-    text-align: center;
-    font-size: 60px;
-    font-weight: 700;
-    color: black;
-    animation-name: ${animation.slideUp};
-    animation-duration: 1s;
-    animation-delay: 3s;
-    animation-fill-mode: backwards;
-    font-family: 'Dancing Script', cursive;
-`
+const SloganDot = styled.span`
+  color: var(--accent-text);
+  font-weight: 700;
+`;
 
-const TransButton = styled.button`
-    background-color: transparent;
-    border-radius: 20px;
-    height: 50px;
-    width: 60%;
-    border: 1px solid gray;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 500;
-    animation-name: ${animation.slideUp};
-    animation-duration: 1s;
-    animation-fill-mode: backwards;
-    color: black;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 2px rgba(0, 0, 0, 0.23);
+const HeroTitle = styled.h1`
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.15;
+`;
 
-    &:hover{
-        transform: translateY(-2px);
-    }
-`
+const HeroDescription = styled.p`
+  margin: 0;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+`;
 
+const CtaGroup = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  width: 100%;
+`;
+
+const PrimaryCta = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+
+  @media (max-width: 480px) {
+    width: 100%;
+  }
+`;
+
+const SecondaryCta = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--bg-hover);
+  }
+
+  @media (max-width: 480px) {
+    width: 100%;
+  }
+`;
+
+const FeatureGrid = styled.section`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FeatureCard = styled.article`
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+const FeatureIcon = styled.div`
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const FeatureTitle = styled.h2`
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
+
+const FeatureText = styled.p`
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+`;
 
 const MainScreen = () => {
+  return (
+    <Layout fullHeight>
+      <PageContainer>
+        <HeroSection aria-labelledby="hero-title">
+          <Eyebrow>
+            <Sparkles size={13} aria-hidden="true" />
+            AI-Generated Algorithm Judge
+          </Eyebrow>
 
-    const navigate = useNavigate()
+          <SloganRow>
+            <span>끝없는 문제</span>
+            <SloganDot aria-hidden="true">·</SloganDot>
+            <span>끝없는 도전</span>
+            <SloganDot aria-hidden="true">·</SloganDot>
+            <span>끝없는 성장</span>
+          </SloganRow>
 
-    return <GradientBackground className="MainContainer">
-        <Header/>
-        <BodyContainer>
-            <Box>
-                <ThreeTextContainer>
-                    <Text>끝없는 문제</Text>
-                    <MarginBox></MarginBox>
-                    <Text style={{animationDelay: "1s", animationFillMode: "backwards"}}>끝없는 도전</Text>
-                    <MarginBox></MarginBox>
-                    <Text style={{animationDelay: "2s", animationFillMode: "backwards"}}>끝없는 성장</Text>
-                </ThreeTextContainer>
-                <MainTitle>ytk Oline Judge</MainTitle>
-                <TransButton style={{animationDelay: "4s"}} onClick={() => navigate('/problems')}>문제 풀러 가기</TransButton>
-            </Box>
-            
-        </BodyContainer>
-    </GradientBackground>
-}
+          <HeroTitle id="hero-title">YTK Online Judge</HeroTitle>
 
-export default MainScreen
+          <HeroDescription>
+            AI가 생성한 다양한 난이도의 알고리즘 문제를 풀고, 실시간 채점 결과와 제출
+            기록을 한눈에 확인하세요.
+          </HeroDescription>
+
+          <CtaGroup>
+            <PrimaryCta to="/problems">
+              문제 풀러 가기
+              <ArrowRight size={16} aria-hidden="true" />
+            </PrimaryCta>
+            <SecondaryCta to="/submissions">채점 현황 보기</SecondaryCta>
+          </CtaGroup>
+        </HeroSection>
+
+        <FeatureGrid aria-label="주요 특징">
+          <FeatureCard>
+            <FeatureIcon aria-hidden="true">
+              <Terminal size={19} />
+            </FeatureIcon>
+            <FeatureTitle>AI 기반 문제 아카이브</FeatureTitle>
+            <FeatureText>
+              난이도 구간과 알고리즘 태그별로 정리된 문제를 검색하고 단계적으로
+              도전할 수 있습니다.
+            </FeatureText>
+          </FeatureCard>
+
+          <FeatureCard>
+            <FeatureIcon aria-hidden="true">
+              <Code2 size={19} />
+            </FeatureIcon>
+            <FeatureTitle>Java · Python 에디터</FeatureTitle>
+            <FeatureText>
+              문제 설명을 보면서 바로 코드를 작성하고 제출할 수 있는 분할 화면
+              워크스페이스를 제공합니다.
+            </FeatureText>
+          </FeatureCard>
+
+          <FeatureCard>
+            <FeatureIcon aria-hidden="true">
+              <CheckCircle2 size={19} />
+            </FeatureIcon>
+            <FeatureTitle>실시간 채점 현황</FeatureTitle>
+            <FeatureText>
+              정답, 오답, 런타임 에러 등 채점 상태와 제출 코드를 언제든 다시
+              확인할 수 있습니다.
+            </FeatureText>
+          </FeatureCard>
+        </FeatureGrid>
+      </PageContainer>
+    </Layout>
+  );
+};
+
+export default MainScreen;
