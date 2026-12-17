@@ -1,6 +1,7 @@
 package com.ytk.ytkoj.domain.submission.service;
 
 import com.ytk.ytkoj.domain.problem.domain.Problem;
+import com.ytk.ytkoj.domain.problem.domain.ProblemStatus;
 import com.ytk.ytkoj.domain.problem.infra.ProblemDEMapper;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaEntity;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaRepository;
@@ -54,6 +55,7 @@ public class SubmissionService {
         ProblemJpaEntity problemJpaEntity = problemJpaRepository.findByProblemNumber(problemId).orElseThrow(
                 () -> new NoResourceException("문제 정보가 없습니다.")
         );
+        if(problemJpaEntity.getStatus() == ProblemStatus.REMOVED) throw new NoResourceException("잘못된 채점 정보");
         // 로그인 된 유저를 가져옵니다.
         User user = userService.getAuthenticateUser();
         // 채점 정보 데이터를 생성합니다.
