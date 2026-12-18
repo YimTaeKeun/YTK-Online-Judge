@@ -7,7 +7,9 @@ import com.ytk.ytkoj.domain.problem.dto.ResponseDTOs;
 import com.ytk.ytkoj.domain.problem.infra.ProblemRepository;
 import com.ytk.ytkoj.domain.problem.domain.ProblemStatus;
 import com.ytk.ytkoj.domain.problem.service.client.ProblemClientService;
+import com.ytk.ytkoj.domain.submission.service.SubmissionService;
 import com.ytk.ytkoj.global.config.aop.AdminOnly;
+import com.ytk.ytkoj.global.exception.InternalServerException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
@@ -28,6 +30,7 @@ public class ProblemAdminServiceImpl implements ProblemAdminService{
     private final ProblemRepository problemRepository;
     private final ProblemClientService problemClientService;
     private final ProblemResponseMapper mapper;
+    private final SubmissionService submissionService;
 
     @Override
     @AdminOnly
@@ -46,7 +49,12 @@ public class ProblemAdminServiceImpl implements ProblemAdminService{
     @AdminOnly
     @CacheEvict(value = "problemList", allEntries = true) // 캐시에 등록된 problemList 모두 삭제
     public void deleteProblem(Long problemNumber) {
-        updateProblemStatus(problemNumber, ProblemStatus.REMOVED);
+        // 대기중이거나 채점 중이면 신규 채점 요청 차단
+        if(submissionService.isProcessingSubmission(problemNumber)){
+            log.info("Problem Number: {} -> 채점 대기중 혹은 채점 중이므로 채점 데이터 삭제 X, 신규 채점 요청 차단 O", problemNumber);
+            updateProblemStatus(problemNumber, ProblemStatus.SHUT_GRADING);
+        }
+        else updateProblemStatus(problemNumber, ProblemStatus.REMOVED);
     }
 
     @Override

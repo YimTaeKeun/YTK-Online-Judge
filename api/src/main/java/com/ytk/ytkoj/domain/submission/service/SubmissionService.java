@@ -1,6 +1,7 @@
 package com.ytk.ytkoj.domain.submission.service;
 
 import com.ytk.ytkoj.domain.problem.domain.Problem;
+import com.ytk.ytkoj.domain.problem.domain.ProblemStatus;
 import com.ytk.ytkoj.domain.problem.infra.ProblemDEMapper;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaEntity;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaRepository;
@@ -24,6 +25,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +57,8 @@ public class SubmissionService {
         ProblemJpaEntity problemJpaEntity = problemJpaRepository.findByProblemNumber(problemId).orElseThrow(
                 () -> new NoResourceException("문제 정보가 없습니다.")
         );
+        ProblemStatus status = problemJpaEntity.getStatus();
+        if(status == ProblemStatus.REMOVED || status == ProblemStatus.SHUT_GRADING) throw new NoResourceException("삭제되었거나 차단된 요청입니다.");
         // 로그인 된 유저를 가져옵니다.
         User user = userService.getAuthenticateUser();
         // 채점 정보 데이터를 생성합니다.
@@ -98,5 +103,13 @@ public class SubmissionService {
     public Submission getSubmissionExceptNoReveal(String submissionId){
         return submissionRepository.findBySubmissionId(submissionId)
                 .orElseThrow(() -> new NoResourceException("채점 기록 찾을 수 없음"));
+    }
+
+    // 대기중이거나 채점중인가
+    public Boolean isProcessingSubmission(Long problemNumber){
+        List<Submission> l = submissionRepository.findAllByProblemJpaEntity_ProblemNumberAndStatus(problemNumber, SubmissionStatus.PROCESSING);
+        if(!l.isEmpty()) return true;
+        l = submissionRepository.findAllByProblemJpaEntity_ProblemNumberAndStatus(problemNumber, SubmissionStatus.PENDING);
+        return !l.isEmpty();
     }
 }
