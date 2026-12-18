@@ -73,4 +73,10 @@ public class AuthFilter extends OncePerRequestFilter {
         Authentication authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+        // 액츄에이터 요청 로그 제거
+        return "/actuator/prometheus".equals(request.getServletPath());
+    }
 }

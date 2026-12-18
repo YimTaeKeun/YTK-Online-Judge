@@ -46,3 +46,5 @@ migrations/
 *.sql
 
 docker-compose.yml
+
+prometheus.yml
