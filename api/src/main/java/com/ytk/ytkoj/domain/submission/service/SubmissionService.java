@@ -26,6 +26,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class SubmissionService {
@@ -100,5 +102,13 @@ public class SubmissionService {
     public Submission getSubmissionExceptNoReveal(String submissionId){
         return submissionRepository.findBySubmissionId(submissionId)
                 .orElseThrow(() -> new NoResourceException("채점 기록 찾을 수 없음"));
+    }
+
+    // 대기중이거나 채점중인가
+    public Boolean isProcessingSubmission(Long problemNumber){
+        List<Submission> l = submissionRepository.findAllByProblemJpaEntity_ProblemNumberAndStatus(problemNumber, SubmissionStatus.PROCESSING);
+        if(!l.isEmpty()) return true;
+        l = submissionRepository.findAllByProblemJpaEntity_ProblemNumberAndStatus(problemNumber, SubmissionStatus.PENDING);
+        return !l.isEmpty();
     }
 }
