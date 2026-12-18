@@ -38,7 +38,7 @@ out/
 
 
 # .env 제거
-.env
+.env*
 
 Dockerfile
 
