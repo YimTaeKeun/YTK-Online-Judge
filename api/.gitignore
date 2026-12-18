@@ -44,3 +44,5 @@ Dockerfile
 
 migrations/
 *.sql
+
+docker-compose.yml
