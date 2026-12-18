@@ -30,6 +30,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-cache'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'com.github.ben-manes.caffeine:caffeine'
+	implementation 'io.micrometer:micrometer-registry-prometheus' // 마이크로미터-프로메테우스 구현체 의존성 추가
 
 	implementation "io.github.openfeign.querydsl:querydsl-core:${queryDslVersion}"
 	implementation "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
