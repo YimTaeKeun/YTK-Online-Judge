@@ -57,7 +57,8 @@ public class SubmissionService {
         ProblemJpaEntity problemJpaEntity = problemJpaRepository.findByProblemNumber(problemId).orElseThrow(
                 () -> new NoResourceException("문제 정보가 없습니다.")
         );
-        if(problemJpaEntity.getStatus() == ProblemStatus.REMOVED) throw new NoResourceException("잘못된 채점 정보");
+        ProblemStatus status = problemJpaEntity.getStatus();
+        if(status == ProblemStatus.REMOVED || status == ProblemStatus.SHUT_GRADING) throw new NoResourceException("삭제되었거나 차단된 요청입니다.");
         // 로그인 된 유저를 가져옵니다.
         User user = userService.getAuthenticateUser();
         // 채점 정보 데이터를 생성합니다.

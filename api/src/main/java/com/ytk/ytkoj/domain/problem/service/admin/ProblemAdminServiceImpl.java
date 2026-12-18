@@ -54,7 +54,7 @@ public class ProblemAdminServiceImpl implements ProblemAdminService{
             log.info("Problem Number: {} -> 채점 대기중 혹은 채점 중이므로 채점 데이터 삭제 X, 신규 채점 요청 차단 O", problemNumber);
             updateProblemStatus(problemNumber, ProblemStatus.SHUT_GRADING);
         }
-        updateProblemStatus(problemNumber, ProblemStatus.REMOVED);
+        else updateProblemStatus(problemNumber, ProblemStatus.REMOVED);
     }
 
     @Override
