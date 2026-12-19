@@ -38,9 +38,13 @@ out/
 
 
 # .env 제거
-.env
+.env*
 
 Dockerfile
 
 migrations/
 *.sql
+
+docker-compose.yml
+
+prometheus.yml
