@@ -13,11 +13,11 @@ public class ProblemDesign {
     private Long id;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String coreIdea;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String constraints;
 
     @OneToOne(fetch = FetchType.LAZY)
