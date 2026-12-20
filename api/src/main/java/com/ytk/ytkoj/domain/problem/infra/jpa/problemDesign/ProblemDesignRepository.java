@@ -11,6 +11,7 @@ import java.util.List;
 public interface ProblemDesignRepository extends JpaRepository<ProblemDesign, Long> {
 
     /**
+     * 아래 OR 조건으로 1차 필터링을 진행합니다. (2차 필터링: coreIdea 코사인 유사도 비교 (워커), 3차 필터링: AI 활용 유사도 비교 (워커))
      * 아래 쿼리 설명하자면
      * 1. ProblemDesign과 Problem 이너 조인
      * 2. Problem과 ProblemTag 이너 조인
