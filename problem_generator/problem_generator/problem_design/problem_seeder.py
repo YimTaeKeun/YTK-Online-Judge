@@ -3,8 +3,11 @@ import random
 from problem_generator.problem_design.algorithm_node import Grade, AlgorithmNode
 from problem_generator.problem_design.algorithm_tree import ALGORITHM_TREE
 from queue import Queue
-from algorithm_compatibility import COMPATIBILITY_MAP
-
+from problem_generator.problem_design.algorithm_compatibility import COMPATIBILITY_MAP
+from groq import Groq
+import json
+from config.env_config import GROQ_API_KEY
+from problem_generator.problem_design.algorithm_planner_system_instruction import instruction
 
 
 """
@@ -19,7 +22,7 @@ from algorithm_compatibility import COMPATIBILITY_MAP
     아래 
 """
 class ProblemSeeder:
-    activation_level = 20 # 20 단계 까지만 활성화
+    activation_level = 30 # 30 단계 까지만 활성화
     algorithm_mixer = [
         [[], []],
         [[1, 1], [0, 0]], # BASIC 레벨에서 핵심 알고리즘 최소 1개와 보조 알고리즘 없음
@@ -87,36 +90,59 @@ class ProblemSeeder:
 
         return primaries, secondaries
 
+    def __generate_design(self, draft):
+        client = Groq(
+            api_key=GROQ_API_KEY
+        )
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": instruction
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(draft, ensure_ascii=False)
+                }
+            ],
+            response_format={
+                "type": "json_object"
+            }
+        )
+        return json.loads(response.choices[0].message.content)
 
     def build(self, level):
         # 난이도 변환
         grade = self.get_grade(level)
         primary, secondary = self.get_algorithm_list(grade)
 
-        return {
+        dic = {
             "difficulty": level,
             "primary_algorithms": primary,
             "secondary_algorithms": secondary
         }
+        return self.__generate_design(dic)
 
 if __name__ == '__main__':
-    from problem_theme import get_random_theme
-    from problem_generator.problem_story.story_generaotr_instruction import instruction as gen_instruction
-    from algorithm_planner_system_instruction import instruction
-    from config.env_config import GROQ_API_KEY
+    pass
+    # from problem_theme import get_random_theme
+    # from problem_generator.problem_story.story_generator_instruction_with_generator_plan import instruction as gen_instruction
+    # from algorithm_planner_system_instruction import instruction
+    # from config.env_config import GROQ_API_KEY
     # import json
-
-    # from groq import Groq
-
+    #
+    #
+    #
     # client = Groq(
     #     api_key=GROQ_API_KEY
     # )
-
-    problem_seeder = ProblemSeeder()
-    build = problem_seeder.build(10)
-    print("----설계도 1차 초안----")
-
-    print(build)
+    #
+    # problem_seeder = ProblemSeeder()
+    # build = problem_seeder.build(10)
+    # print("----설계도 1차 초안----")
+    #
+    # print(build)
     # response = client.chat.completions.create(
     #     model="openai/gpt-oss-120b",
     #     messages=[

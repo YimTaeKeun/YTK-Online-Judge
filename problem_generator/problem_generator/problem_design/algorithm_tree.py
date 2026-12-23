@@ -1,4 +1,4 @@
-from algorithm_node import AlgorithmNode, Grade
+from problem_generator.problem_design.algorithm_node import AlgorithmNode, Grade
 
 Node = AlgorithmNode
 
