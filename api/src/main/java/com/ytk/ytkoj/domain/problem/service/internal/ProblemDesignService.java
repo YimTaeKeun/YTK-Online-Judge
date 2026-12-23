@@ -1,7 +1,9 @@
 package com.ytk.ytkoj.domain.problem.service.internal;
 
+import com.ytk.ytkoj.domain.problem.dto.ProblemDesignCommandDTO;
 import com.ytk.ytkoj.domain.problem.dto.ProblemDesignDTO;
 import com.ytk.ytkoj.domain.problem.dto.ProblemDesignQueryDTO;
+import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaEntity;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemDesign.ProblemDesign;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemDesign.ProblemDesignRepository;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemTag.ProblemTag;
@@ -50,5 +52,20 @@ public class ProblemDesignService {
             ans.add(each.getValue());
         }
         return ans;
+    }
+
+    public ProblemDesignCommandDTO save(ProblemDesignCommandDTO dto, ProblemJpaEntity problemJpaEntity){
+        ProblemDesign save = problemDesignRepository.save(
+                new ProblemDesign(
+                        dto.getCoreIdea(),
+                        dto.getConstraints(),
+                        problemJpaEntity
+                )
+        );
+        return ProblemDesignCommandDTO.builder()
+                .problemNumber(dto.getProblemNumber())
+                .coreIdea(dto.getCoreIdea())
+                .constraints(dto.getConstraints())
+                .build();
     }
 }

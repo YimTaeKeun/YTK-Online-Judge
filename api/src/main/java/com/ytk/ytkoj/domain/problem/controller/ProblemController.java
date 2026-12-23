@@ -2,7 +2,9 @@ package com.ytk.ytkoj.domain.problem.controller;
 
 import com.ytk.ytkoj.domain.problem.domain.Problem;
 import com.ytk.ytkoj.domain.problem.dto.*;
+import com.ytk.ytkoj.domain.problem.infra.jpa.problemDesign.ProblemDesign;
 import com.ytk.ytkoj.domain.problem.service.client.ProblemClientService;
+import com.ytk.ytkoj.domain.problem.service.internal.ProblemDesignService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProblemController {
     private final ProblemClientService problemService;
+    private final ProblemDesignService problemDesignService;
     private final ProblemResponseMapper problemMapper; // DTO <-> Entity 변환
 
     @SecurityRequirements
