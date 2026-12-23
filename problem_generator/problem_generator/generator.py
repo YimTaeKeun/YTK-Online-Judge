@@ -12,6 +12,7 @@
     5. (b)의 스토리, (c)의 (검증된) 예제 데이터, (d)의 경로를 이용하여 api 서버로 전송
 """""
 from dataclasses import dataclass
+from uuid import UUID
 
 from problem_design.problem_seeder import ProblemSeeder
 from problem_design.problem_theme import get_random_theme
@@ -36,21 +37,22 @@ class Generator:
         self.problem = Problem("default", "default", [], 0, "default", "default")
 
 
-    def generate(self, level: int):
+    def generate(self, task_id: str, level: int):
         """
             문제를 생성합니다.
         """""
         # 디자인 초안 생성
-        design_draft = None
+        drat = None
+        second = None
         for i in range(self.__retry_cnt):
-            design_draft = self.__design_problem(level)
+            draft, second = self.__design_problem(level)
 
             # 검증이 되면 통과
-            if self.__validate_design(design_draft): break
+            if self.__validate_design(second): break
             else: print("검증 실패... 디자인 추출 재시도")
         else: return
         # 초안을 이용한 스토리 및 플래너 생성
-        story_and_plan = self.__generate_story_and_grading_data_plan(level, design_draft)
+        story_and_plan = self.__generate_story_and_grading_data_plan(level, second)
         # 스토리와 제너레이터 플랜 분리
         # 정답 코드도 받아와야함.
         self.problem.title = story_and_plan.get("title")
@@ -59,8 +61,8 @@ class Generator:
         self.problem.input_description = story_and_plan.get("input_description")
         self.problem.output_description = story_and_plan.get("output_description")
 
-        solution_code = self.__generate_solution_code(design_draft, story_and_plan)
-        grading_data = self.__generate_grading_data(design_draft, story_and_plan, solution_code)
+        solution_code = self.__generate_solution_code(second, story_and_plan)
+        grading_data = self.__generate_grading_data(second, story_and_plan, solution_code)
         """
         grading_data schema
         {
@@ -78,25 +80,34 @@ class Generator:
         print(grading_data)
 
         # TODO 고치기
-        # dic = {
-        #     "taskId": task_id,
-        #     "title": self.problem.title,
-        #     "content": self.problem.content,
-        #     "inputDescription": self.problem.input_description,
-        #     "outputDescription": self.problem.output_description,
-        #     "inputEx": grading_data.get("examples")[0].get("example_input"),
-        #     "outputEx": grading_data.get("examples")[0].get("example_output"),
-        #     "limits": {
-        #         "memory": design_draft.get("limits").get("memory"),
-        #         "time": design_draft.get("limits").get("time"),
-        #         "etcLimit": design_draft.get("limits").get("etc_limit"),
-        #     },
-        #     "gradingDataPath": grading_data.get("zip_path"),
-        #     "difficulty": self.problem.difficulty,
-        #     "tags": problem_data.algorithm_tags
-        # }
+        dic = {
+            "taskId": task_id,
+            "title": self.problem.title,
+            "content": self.problem.content,
+            "inputDescription": self.problem.input_description,
+            "outputDescription": self.problem.output_description,
+            "inputEx": grading_data.get("examples")[0].get("example_input"),
+            "outputEx": grading_data.get("examples")[0].get("example_output"),
+            "limits": {
+                "memory": second.get("limits").get("memory"),
+                "time": second.get("limits").get("time"),
+                "etcLimit": second.get("limits").get("etc_limit"),
+            },
+            "gradingDataPath": grading_data.get("zip_path"),
+            "difficulty": self.problem.difficulty,
+            "tags": draft.get("primary_algorithms") + draft.get("secondary_algorithms"),
+            "problemDesign": {
+                "coreIdea": second.get("core_idea"),
+                "constraints": second.get("constraints")
+            },
+            "solutionCode": solution_code
+        }
 
-        print("완")
+        print("생성이 완료되었습니다.")
+
+        print(dic)
+
+        return dic
 
 
     def __design_problem(self, level: int):
@@ -105,10 +116,10 @@ class Generator:
         """""
         print("문제 설계 중...")
         seeder = ProblemSeeder()
-        build_dict = seeder.build(level)
+        draft, build_dict = seeder.build(level)
         print("문제 설계완")
         print(build_dict)
-        return build_dict
+        return draft, build_dict
 
     def __validate_design(self, design_draft: dict):
         """
@@ -178,5 +189,6 @@ class Problem:
 
 
 if __name__ == "__main__":
+    import uuid
     generator = Generator()
-    generator.generate(10)
+    generator.generate(str(uuid.uuid4()), 10)

@@ -18,7 +18,7 @@ def make(architecture: dict):
     )
 
     response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
+        model="openai/gpt-oss-120b",
         reasoning_effort="low",
         max_completion_tokens=4096,
         messages=[

@@ -122,7 +122,7 @@ class ProblemSeeder:
             "primary_algorithms": primary,
             "secondary_algorithms": secondary
         }
-        return self.__generate_design(dic)
+        return dic, self.__generate_design(dic)
 
 if __name__ == '__main__':
     pass
