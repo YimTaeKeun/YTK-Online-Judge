@@ -77,6 +77,7 @@ class Generator:
         """
         print(grading_data)
 
+        # TODO 고치기
         # dic = {
         #     "taskId": task_id,
         #     "title": self.problem.title,
