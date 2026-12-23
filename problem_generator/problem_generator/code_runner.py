@@ -21,14 +21,19 @@ def run_python_code_by_string(code: str, input_path: str = None, output_path: st
         args = [sys.executable, tmp_path]
         if argv: args.extend(argv)
 
-        result = subprocess.run(
-            args,
-            capture_output=True,
-            text=True,
-            check=True,
-            input=stdin_data,
-            timeout=30 # 타임 아웃을 걸어 무한루프 방지
-        )
+        try:
+            result = subprocess.run(
+                args,
+                capture_output=True,
+                text=True,
+                check=True,
+                input=stdin_data,
+                timeout=30 # 타임 아웃을 걸어 무한루프 방지
+            )
+        except subprocess.CalledProcessError as e:
+            print("오류")
+            print(e.stdout)
+            return e
         if output_path is not None:
             Path(output_path).write_text(result.stdout, encoding="utf-8")
         return result.stdout
