@@ -5,8 +5,9 @@
 import json
 from groq import Groq
 from config.env_config import GROQ_API_KEY
-from story_generaotr_instruction import instruction
+from problem_generator.problem_story.story_generator_instruction import instruction
 import logging
+from problem_generator.problem_story.story_response_type import StoryResponse
 
 logger = logging.getLogger(__name__)
 
@@ -15,8 +16,11 @@ def make(architecture: dict):
     client = Groq(
         api_key=GROQ_API_KEY
     )
+
     response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+        model="openai/gpt-oss-20b",
+        reasoning_effort="low",
+        max_completion_tokens=4096,
         messages=[
             {
                 "role": "system",
@@ -28,10 +32,16 @@ def make(architecture: dict):
             }
         ],
         response_format={
-            "type": "json_object"
-        }
+            "type": "json_schema",
+            "json_schema": {
+                "name": "story_response",
+                "strict": True,
+                "schema": StoryResponse.model_json_schema()
+            }
+        },
     )
-    return response.choices[0].message.content
+    result = StoryResponse.model_validate_json(response.choices[0].message.content)
+    return result.model_dump()
 
 if __name__ == "__main__":
     from problem_generator.problem_design.problem_seeder import ProblemSeeder
