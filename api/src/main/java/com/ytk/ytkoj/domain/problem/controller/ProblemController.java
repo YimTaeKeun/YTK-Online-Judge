@@ -84,7 +84,14 @@ public class ProblemController {
                 .build();
 
 
-        problemService.registerNewProblem(dto);
+        Problem problem = problemService.registerNewProblem(dto);
+        problemDesignService.save(
+                ProblemDesignCommandDTO.builder()
+                        .problemNumber(problem.getProblemNumber())
+                        .coreIdea(request.getProblemDesign().getCoreIdea())
+                        .constraints(request.getProblemDesign().getConstraints())
+                        .build()
+        );
         return ResponseEntity.ok().build();
     }
 

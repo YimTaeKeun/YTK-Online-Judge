@@ -20,6 +20,6 @@ public class GeneratedProblemDTO {
     private Integer difficulty;
     private List<String> tags;
 
-    private ProblemDesignCommandDTO problemDesign;
+    private ProblemDesignRequestDTO problemDesign;
     private String solutionCode;
 }

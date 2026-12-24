@@ -4,17 +4,16 @@ import com.ytk.ytkoj.domain.problem.dto.ProblemDesignCommandDTO;
 import com.ytk.ytkoj.domain.problem.dto.ProblemDesignDTO;
 import com.ytk.ytkoj.domain.problem.dto.ProblemDesignQueryDTO;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaEntity;
+import com.ytk.ytkoj.domain.problem.infra.jpa.problem.ProblemJpaRepository;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemDesign.ProblemDesign;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemDesign.ProblemDesignRepository;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemTag.ProblemTag;
 import com.ytk.ytkoj.domain.problem.infra.jpa.problemTag.ProblemTagRepository;
+import com.ytk.ytkoj.global.exception.NoResourceException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +21,7 @@ public class ProblemDesignService {
 
 
     private final ProblemDesignRepository problemDesignRepository;
+    private final ProblemJpaRepository problemJpaRepository;
 
 
     /**
@@ -54,7 +54,11 @@ public class ProblemDesignService {
         return ans;
     }
 
-    public ProblemDesignCommandDTO save(ProblemDesignCommandDTO dto, ProblemJpaEntity problemJpaEntity){
+    public ProblemDesignCommandDTO save(ProblemDesignCommandDTO dto){
+
+        ProblemJpaEntity problemJpaEntity = problemJpaRepository.findByProblemNumber(dto.getProblemNumber())
+                .orElseThrow(() -> new NoResourceException("문제가 없습니다."));
+
         ProblemDesign save = problemDesignRepository.save(
                 new ProblemDesign(
                         dto.getCoreIdea(),
@@ -64,8 +68,8 @@ public class ProblemDesignService {
         );
         return ProblemDesignCommandDTO.builder()
                 .problemNumber(dto.getProblemNumber())
-                .coreIdea(dto.getCoreIdea())
-                .constraints(dto.getConstraints())
+                .coreIdea(save.getCoreIdea())
+                .constraints(save.getConstraints())
                 .build();
     }
 }
