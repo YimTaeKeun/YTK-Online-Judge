@@ -1,11 +1,9 @@
-
-from groq import Groq, BadRequestError, GroqError
-from config.env_config import GROQ_API_KEY
-from exception.ai_exception import AIResponseError, AICodeSyntaxError
-from problem_generator.correct_code_generator.correct_code_response_type import CorrectCodeResponse
-from problem_generator.correct_code_generator.correct_code_generator_instruction import instruction
 import json
 
+from openai import OpenAI
+from config.env_config import OPENAI_API_KEY
+from exception.ai_exception import AIResponseError, AICodeSyntaxError
+from problem_generator.correct_code_generator.correct_code_generator_instruction import instruction
 from util.decorator import retry
 
 
@@ -22,78 +20,68 @@ def generate(dic: dict):
 
 
 
+client = OpenAI(
+    api_key=OPENAI_API_KEY,
+    timeout=120.0,
+    max_retries=2
+)
+
+
 @retry(
     max_attempts=3,
-    exceptions=(AIResponseError, GroqError),
+    exceptions=(AIResponseError, AICodeSyntaxError),
 )
-def _request_to_make_solution(dic: dict):
-    client = Groq(
-        api_key=GROQ_API_KEY
+def _request_to_make_solution(dic: dict) -> str:
+    response = client.chat.completions.create(
+        model="gpt-6-luna",
+        reasoning_effort="medium",
+        max_completion_tokens=8192,
+
+        messages=[
+            {
+                "role": "system",
+                "content": instruction
+            },
+            {
+                "role": "user",
+                "content": json.dumps(
+                    dic,
+                    ensure_ascii=False,
+                    separators=(",", ":")
+                )
+            }
+        ]
     )
 
+    choice = response.choices[0]
+
+    print("종료 사유:", choice.finish_reason)
+    print("토큰 사용량:", response.usage)
+
+    if choice.finish_reason == "length":
+        raise AIResponseError("출력 토큰 한도 초과")
+
+    if choice.message.refusal:
+        raise RuntimeError(f"응답 거부: {choice.message.refusal}")
+
+    if choice.finish_reason != "stop":
+        raise AIResponseError(
+            f"비정상 종료: {choice.finish_reason}"
+        )
+
+    if not choice.message.content:
+        raise AIResponseError("빈 응답 수신")
+
+    solution_code = choice.message.content.strip()
+
     try:
-        response = client.chat.completions.create(
-            model="openai/gpt-oss-120b",
+        compile(solution_code, "<solution>", "exec")
+    except SyntaxError as e:
+        raise AICodeSyntaxError(
+            f"솔루션 코드 문법 오류: {e}"
+        ) from e
 
-            reasoning_effort="low",
-            max_completion_tokens=4096,
+    print("솔루션 작성 완료")
+    print(solution_code)
 
-            messages=[
-                {
-                    "role": "system",
-                    "content": instruction
-                },
-                {
-                    "role": "user",
-                    "content": json.dumps(
-                        dic,
-                        ensure_ascii=False,
-                        separators=(",", ":")
-                    )
-                }
-            ],
-
-            response_format={
-                "type": "json_schema",
-                "json_schema": {
-                    "name": "solution_response",
-                    "strict": True,
-                    "schema": CorrectCodeResponse.model_json_schema()
-                }
-            }
-        )
-
-        choice = response.choices[0]
-
-        print("종료 사유:", choice.finish_reason)
-        print("토큰 사용량:", response.usage)
-
-        if choice.finish_reason == "length":
-            raise RuntimeError("출력 토큰 한도 초과")
-
-        if not choice.message.content:
-            raise RuntimeError("빈 응답 수신")
-
-        d = CorrectCodeResponse.model_validate_json(
-            choice.message.content
-        )
-
-        print("솔루션 작성 완료")
-        print(d.solution_code)
-
-        try:
-            compile(d.solution_code, "<solution>", "exec")
-        except SyntaxError as e:
-            raise AICodeSyntaxError("문법오류 솔루션 코드 생성")
-
-        return d.solution_code
-
-    except BadRequestError as e:
-        body = e.body or {}
-        error = body.get("error", body)
-
-        print("오류 코드:", error.get("code"))
-        print("오류 메시지:", error.get("message"))
-        print("생성 실패 내용:", error.get("failed_generation"))
-
-        raise
+    return solution_code
