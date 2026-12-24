@@ -36,4 +36,6 @@ def generate_ai_algorithm_problem(self):
     # }
     # """
     # req = json.loads(data)
+    con = result.get("problemDesign").get("constraints")
+    result.get("problemDesign")["constraints"] = json.dumps(con, ensure_ascii=False)
     __send_to_server(json.dumps(result))
