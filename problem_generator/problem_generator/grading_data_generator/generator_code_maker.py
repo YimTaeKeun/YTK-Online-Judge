@@ -1,10 +1,12 @@
 
-from groq import Groq, BadRequestError
+from groq import Groq, BadRequestError, GroqError
 from config.env_config import GROQ_API_KEY
+from exception.ai_exception import AIEmptyResponseError
 from problem_generator.grading_data_generator.generator_instruction import instruction
 import json
 from problem_generator.grading_data_generator.generator_response_type import GeneratorResponse
 from problem_generator.grading_data_generator.data_generator import generate_grading_data
+from util.decorator import retry
 
 
 def validate_dict(dic: dict):
@@ -14,6 +16,10 @@ def validate_dict(dic: dict):
     dic.get("core_idea") is None or \
     dic.get("constraints") is None: raise ValueError("입력값이 옳지 않습니다.")
 
+@retry(
+    backoff=3.0,
+    exceptions=(AIEmptyResponseError, GroqError)
+)
 def make(dic: dict, solution_code: str):
     # 값 검증
     validate_dict(dic)
@@ -63,7 +69,7 @@ def make(dic: dict, solution_code: str):
             raise RuntimeError("출력 토큰 한도 초과")
 
         if not choice.message.content:
-            raise RuntimeError("빈 응답 수신")
+            raise AIEmptyResponseError("빈 응답 수신")
 
         d = GeneratorResponse.model_validate_json(
             choice.message.content

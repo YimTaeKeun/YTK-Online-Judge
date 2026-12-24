@@ -3,22 +3,34 @@
 """
 
 import json
-from groq import Groq
-from config.env_config import GROQ_API_KEY
+from groq import Groq, GroqError
+from config.env_config import GROQ_API_KEY, OPENAI_API_KEY
+from openai import OpenAI
+
+from exception.ai_exception import AIResponseError
 from problem_generator.problem_story.story_generator_instruction import instruction
 import logging
 from problem_generator.problem_story.story_response_type import StoryResponse
+from util.decorator import retry
+from pydantic import ValidationError
 
 logger = logging.getLogger(__name__)
 
+client = OpenAI(
+    api_key=OPENAI_API_KEY,
+    timeout=120.0,
+    max_retries=2
+)
 
+
+
+@retry(
+    max_attempts=3,
+    exceptions=(AIResponseError, ValidationError),
+)
 def make(architecture: dict):
-    client = Groq(
-        api_key=GROQ_API_KEY
-    )
-
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
+    response = client.chat.completions.parse(
+        model="gpt-6-luna",
         reasoning_effort="low",
         max_completion_tokens=4096,
         messages=[
@@ -28,20 +40,26 @@ def make(architecture: dict):
             },
             {
                 "role": "user",
-                "content": json.dumps(architecture, ensure_ascii=False)
+                "content": json.dumps(
+                    architecture,
+                    ensure_ascii=False
+                )
             }
         ],
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "story_response",
-                "strict": True,
-                "schema": StoryResponse.model_json_schema()
-            }
-        },
+        response_format=StoryResponse
     )
-    result = StoryResponse.model_validate_json(response.choices[0].message.content)
-    return result.model_dump()
+
+    message = response.choices[0].message
+
+    print("토큰 사용량:", response.usage)
+
+    if message.refusal:
+        raise RuntimeError(message.refusal)
+
+    if message.parsed is None:
+        raise AIResponseError("응답 파싱 실패")
+
+    return message.parsed.model_dump()
 
 if __name__ == "__main__":
     from problem_generator.problem_design.problem_seeder import ProblemSeeder

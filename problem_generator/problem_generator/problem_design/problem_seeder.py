@@ -4,11 +4,11 @@ from problem_generator.problem_design.algorithm_node import Grade, AlgorithmNode
 from problem_generator.problem_design.algorithm_tree import ALGORITHM_TREE
 from queue import Queue
 from problem_generator.problem_design.algorithm_compatibility import COMPATIBILITY_MAP
-from groq import Groq
+from groq import Groq, GroqError
 import json
 from config.env_config import GROQ_API_KEY
 from problem_generator.problem_design.algorithm_planner_system_instruction import instruction
-
+from util.decorator import retry
 
 """
     난이도 구분
@@ -90,6 +90,11 @@ class ProblemSeeder:
 
         return primaries, secondaries
 
+    @retry(
+        max_attempts=5,
+        backoff=3.0,
+        exceptions=(GroqError,)
+    )
     def __generate_design(self, draft):
         client = Groq(
             api_key=GROQ_API_KEY

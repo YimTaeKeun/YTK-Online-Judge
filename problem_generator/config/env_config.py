@@ -24,6 +24,7 @@ def is_prod(): return PROFILE == "prod"
 GOOGLE_AI_API_KEY = os.getenv("GOOGLE_AI_API_KEY")
 GEMINI_MODEL_NAME = os.getenv("GEMINI_MODEL_NAME")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 # 셀러리 MQ 관련
 CELERY_BROKER_HOST= os.getenv("CELERY_BROKER_HOST_DEV") if is_dev() else os.getenv("CELERY_BROKER_HOST_PROD")

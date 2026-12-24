@@ -1,9 +1,12 @@
 
-from groq import Groq, BadRequestError
+from groq import Groq, BadRequestError, GroqError
 from config.env_config import GROQ_API_KEY
+from exception.ai_exception import AIResponseError, AICodeSyntaxError
 from problem_generator.correct_code_generator.correct_code_response_type import CorrectCodeResponse
 from problem_generator.correct_code_generator.correct_code_generator_instruction import instruction
 import json
+
+from util.decorator import retry
 
 
 def validate_dict(dic: dict):
@@ -15,7 +18,15 @@ def validate_dict(dic: dict):
 
 def generate(dic: dict):
     validate_dict(dic)
+    return _request_to_make_solution(dic)
 
+
+
+@retry(
+    max_attempts=3,
+    exceptions=(AIResponseError, GroqError),
+)
+def _request_to_make_solution(dic: dict):
     client = Groq(
         api_key=GROQ_API_KEY
     )
@@ -69,6 +80,11 @@ def generate(dic: dict):
 
         print("솔루션 작성 완료")
         print(d.solution_code)
+
+        try:
+            compile(d.solution_code, "<solution>", "exec")
+        except SyntaxError as e:
+            raise AICodeSyntaxError("문법오류 솔루션 코드 생성")
 
         return d.solution_code
 
