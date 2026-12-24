@@ -14,9 +14,9 @@
 from dataclasses import dataclass
 from uuid import UUID
 
-from problem_design.problem_seeder import ProblemSeeder
-from problem_design.problem_theme import get_random_theme
-from problem_story import story_maker
+from problem_generator.problem_design.problem_seeder import ProblemSeeder
+from problem_generator.problem_design.problem_theme import get_random_theme
+from problem_generator.problem_story import story_maker
 from problem_generator.grading_data_generator import generator_code_maker as gd_maker
 from problem_generator.correct_code_generator.generator import generate as solution_code_build
 

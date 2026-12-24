@@ -1,7 +1,7 @@
 
 from groq import Groq, BadRequestError
 from config.env_config import GROQ_API_KEY
-from correct_code_generator.correct_code_response_type import CorrectCodeResponse
+from problem_generator.correct_code_generator.correct_code_response_type import CorrectCodeResponse
 from problem_generator.correct_code_generator.correct_code_generator_instruction import instruction
 import json
 
