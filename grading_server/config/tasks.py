@@ -22,9 +22,9 @@ def execute_grading_system(
 
     raw = ""
     if lang == 'java':
-        raw = grading_system.execute("java", grading_data_path, source_code, time_out_seconds, memory_limit_mb)
+        raw = grading_system.execute("java", grading_data_path, source_code, 2 * time_out_seconds + 1, memory_limit_mb)
     elif lang == 'python':
-        raw = grading_system.execute("python", grading_data_path, source_code, time_out_seconds, memory_limit_mb)
+        raw = grading_system.execute("python", grading_data_path, source_code, 3 * time_out_seconds + 2, memory_limit_mb)
     else:
         send(self.request.id, "SERVER_ERROR")
         raise ValueError(f"{lang}은(는) 지원하지 않는 언어입니다.")
