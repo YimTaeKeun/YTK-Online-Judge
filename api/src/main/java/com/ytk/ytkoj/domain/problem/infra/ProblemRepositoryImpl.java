@@ -87,6 +87,9 @@ public class ProblemRepositoryImpl implements ProblemRepository{
     public Problem findOne(Long problemNumber) {
         ProblemJpaEntity entity = problemJpaRepository.findByProblemNumber(problemNumber)
                 .orElseThrow(() -> new NoResourceException("문제 정보를 찾을 수 없습니다."));
+        // 삭제되거나 채점 중단된 문제들
+        if(entity.getStatus() == ProblemStatus.REMOVED || entity.getStatus() == ProblemStatus.SHUT_GRADING)
+            throw new NoResourceException("삭제되거나 채점이 중단된 문제입니다.");
         List<String> problemTags =
                 problemTagRepository.findAllByProblemIds(List.of(entity.getId()))
                         .stream().map(problemTag -> problemTag.getTag().getTagName())
