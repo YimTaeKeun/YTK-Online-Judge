@@ -12,6 +12,6 @@ app = Celery('tasks', broker=os.getenv("CELERY_BROKER_HOST"), backend=os.getenv(
 app.conf.beat_schedule = {
     'problem_generate':{
         'task': 'config.tasks.generate_ai_algorithm_problem',
-        'schedule': timedelta(hours=1) # 1시간 마다 작동되도록 설계
+        'schedule': timedelta(hours=8) # 8시간 마다 작동되도록 설계
     }
 }

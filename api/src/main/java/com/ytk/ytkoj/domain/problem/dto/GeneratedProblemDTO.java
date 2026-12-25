@@ -19,4 +19,7 @@ public class GeneratedProblemDTO {
     private String gradingDataPath;
     private Integer difficulty;
     private List<String> tags;
+
+    private ProblemDesignRequestDTO problemDesign;
+    private String solutionCode;
 }
